@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TassiDos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
+<style>
+/* ─── EVER BRAND TOKENS ─────────────────────────────────────────────────────*/
+:root{
+  --violet:#9327C3;
+  --magenta:#8C1F58;
+  --orange:#EF6C1F;
+  --apricot:#F49977;
+  --yellow:#FFD64E;
+  --lavender:#C697D8;
+  --lightblue:#8AD3F4;
+  --turquoise:#5ED2C3;
+  --fog:#F5F5F5;
+  --smoke:#D9D9D9;
+  --grey:#8C8C8C;
+  --charcoal:#434343;
+  --grad-start:#BC83D7;
+  --grad-mid:#C86A91;
+  --grad-end:#F7A267;
+  --gradient:linear-gradient(135deg,#BC83D7 0%,#C86A91 50%,#F7A267 100%);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:#fbfaf6;color:#1a1814;font-size:14px}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#D9D9D9;border-radius:3px}
+input,select,textarea,button{font-family:inherit}
+
+/* ─── APP LAYOUT ────────────────────────────────────────────────────────────*/
+#app{display:flex;height:100vh;overflow:hidden}
+
+/* ─── SIDEBAR ───────────────────────────────────────────────────────────────*/
+#sidebar{
+  width:220px;min-width:220px;
+  background:#1a1814;
+  border-right:1px solid rgba(251,250,246,0.1);
+  display:flex;flex-direction:column;
+  padding:20px 12px;overflow-y:auto;
+}
+.logo{
+  font-size:15px;font-weight:700;letter-spacing:-0.02em;
+  padding:4px 8px 20px;
+  border-bottom:1px solid rgba(251,250,246,0.14);
+  margin-bottom:10px;
+  color:#fbfaf6;
+}
+.nav-btn{
+  display:flex;align-items:center;gap:9px;width:100%;
+  padding:7px 10px;border-radius:8px;
+  background:transparent;border:none;
+  color:rgba(251,250,246,0.65);font-size:13px;font-weight:400;
+  text-align:left;transition:background 0.15s,color 0.15s;cursor:pointer;
+}
+.nav-btn:hover{background:rgba(251,250,246,0.06);color:#fbfaf6}
+.nav-btn.active{
+  background:rgba(251,250,246,0.1);
+  color:#fbfaf6;font-weight:600;
+}
+.nav-icon{font-size:14px;width:18px;text-align:center}
+.section-label{
+  font-size:10px;font-weight:600;letter-spacing:0.1em;
+  color:rgba(251,250,246,0.5);text-transform:uppercase;
+  padding:12px 10px 4px;
+}
+.proj-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+/* ─── PROJ NAV ROW ──────────────────────────────────────────────────────────*/
+.proj-nav-row{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:7px 10px;border-radius:8px;cursor:pointer;
+  transition:background 0.15s;position:relative;
+}
+.proj-nav-row:hover{background:rgba(251,250,246,0.06)}
+.proj-nav-row.active{
+  background:rgba(251,250,246,0.1);
+}
+.proj-nav-row.active .proj-nav-name{color:#fbfaf6;font-weight:600}
+.proj-nav-name{flex:1;font-size:13px;color:rgba(251,250,246,0.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj-actions{display:none;gap:2px;flex-shrink:0}
+.proj-nav-row:hover .proj-actions,.proj-nav-row:focus-within .proj-actions{display:flex}
+.proj-nav-row.active .proj-actions{display:flex}
+.proj-edit-btn,.proj-del-btn,.proj-sub-btn{background:none;border:none;cursor:pointer;font-size:12px;color:rgba(251,250,246,0.5);padding:2px 4px;border-radius:4px;line-height:1}
+.proj-edit-btn:hover{color:#fbfaf6;background:rgba(251,250,246,0.1)}
+.proj-del-btn:hover{color:#F49977;background:rgba(239,108,31,0.18)}
+.proj-sub-btn:hover{color:#C697D8;background:rgba(147,39,195,0.22)}
+.proj-child{padding-left:18px !important}
+.proj-drag-handle{color:rgba(251,250,246,0.3);font-size:13px;cursor:grab;padding:2px 3px;user-select:none;display:none}
+.proj-nav-row:hover .proj-drag-handle{display:block}
+.proj-nav-row.drag-over-top{border-top:2px solid #9327C3}
+.proj-nav-row.drag-over-bottom{border-bottom:2px solid #9327C3}
+.proj-nav-row.dragging-proj{opacity:0.4}
+.sidebar-bottom{margin-top:auto}
+
+/* ─── MAIN ──────────────────────────────────────────────────────────────────*/
+#main{flex:1;overflow-y:auto;padding:28px 32px;position:relative}
+.import-btn-fixed{
+  padding:7px 16px;
+  background:transparent;
+  color:#1a1814;border:1px solid #1a1814;border-radius:20px;
+  font-size:12px;font-weight:600;cursor:pointer;
+  position:static;
+  display:inline-flex;align-items:center;gap:5px;
+  transition:background 0.15s,color 0.15s;
+}
+.import-btn-fixed:hover{background:#1a1814;color:#fbfaf6}
+
+/* ─── VIEWS ─────────────────────────────────────────────────────────────────*/
+.view{display:none}.view.active{display:block}
+h1.page-title{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px;color:#1a1814}
+.page-sub{font-size:12px;color:#8C8C8C;margin-bottom:24px}
+
+/* ─── DASHBOARD ─────────────────────────────────────────────────────────────*/
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.stat-card{
+  background:#fff;border:1px solid rgba(26,24,20,0.08);border-radius:16px;
+  padding:20px 22px;cursor:pointer;
+  transition:transform 0.15s,border-color 0.15s;
+}
+.stat-card:hover{transform:translateY(-2px);border-color:rgba(26,24,20,0.18)}
+.stat-num{font-size:28px;font-weight:700;margin-bottom:4px;letter-spacing:-0.02em}
+.stat-label{font-size:11px;color:#8C8C8C;font-weight:500;letter-spacing:0.02em}
+.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.proj-card{
+  background:#fff;border:1px solid rgba(26,24,20,0.08);border-radius:16px;
+  padding:18px;cursor:pointer;
+  transition:transform 0.15s,border-color 0.15s;
+}
+.proj-card:hover{transform:translateY(-2px);border-color:rgba(26,24,20,0.18)}
+.proj-card-name{font-size:13px;font-weight:600;color:#1a1814}
+.proj-card-meta{font-size:11px;color:#8C8C8C;margin-top:6px}
+.prog-bar{margin-top:10px;height:3px;background:#F0F0F0;border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width 0.4s}
+.section-title{font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#8C8C8C;margin-bottom:14px}
+
+/* ─── KANBAN ─────────────────────────────────────────────────────────────────*/
+.kanban{display:flex;gap:14px;align-items:flex-start}
+.kanban-col{
+  flex:1;min-width:240px;max-width:320px;
+  background:#fff;border:1px solid rgba(26,24,20,0.08);border-radius:16px;padding:16px;min-height:400px;
+}
+.kanban-col.drag-over{background:rgba(198,151,216,0.06);outline:1.5px solid rgba(198,151,216,0.55)}
+.col-header{display:flex;align-items:center;gap:7px;margin-bottom:14px}
+.col-dot{width:7px;height:7px;border-radius:50%}
+.col-title{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#434343}
+.col-count{margin-left:auto;font-size:11px;color:#8C8C8C;font-weight:500;background:#f3f0e8;padding:2px 7px;border-radius:10px}
+
+/* ─── TASK CARD ─────────────────────────────────────────────────────────────*/
+.task-card{
+  background:#FAFAFA;border:1px solid rgba(26,24,20,0.06);
+  border-radius:12px;padding:12px 14px;margin-bottom:8px;
+  cursor:pointer;
+  transition:box-shadow 0.12s,transform 0.1s,border-color 0.12s;
+  user-select:none;position:relative;
+}
+.task-card:hover{transform:translateY(-1px);border-color:rgba(26,24,20,0.18);background:#fff}
+.task-card.selected{border-color:#C697D8;background:rgba(188,131,215,0.06)}
+.task-card.dragging{opacity:0.5}
+.task-card .select-check{display:none;position:absolute;top:10px;right:10px;width:15px;height:15px;accent-color:#9327C3;cursor:pointer}
+.select-mode .task-card{padding-right:32px}
+.select-mode .task-card .select-check{display:block}
+.task-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.task-title{font-size:13px;font-weight:500;color:#1a1814;line-height:1.45;flex:1}
+.task-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.prio-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.cat-tag{font-size:10px;color:#8C8C8C;background:#f3f0e8;padding:2px 7px;border-radius:10px}
+.lead-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:#434343;background:#f3f0e8;padding:2px 7px;border-radius:10px}
+.lead-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.deadline-badge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600}
+.sub-prog{font-size:10px;color:#8C8C8C}
+
+/* ─── ALL TASKS TABLE ───────────────────────────────────────────────────────*/
+.filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.filter-row select{
+  padding:6px 12px;border:1px solid #E8E8E8;border-radius:20px;
+  font-size:12px;color:#434343;background:#fff;cursor:pointer;
+  transition:border-color 0.15s;
+}
+.filter-row select:focus{border-color:#C697D8;outline:none}
+.tasks-table{background:#fff;border:1px solid rgba(26,24,20,0.08);border-radius:16px;overflow:hidden}
+.task-row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #F5F5F5;cursor:pointer;transition:background 0.1s}
+.task-row:last-child{border-bottom:none}
+.task-row:hover{background:#FAFAFA}
+.task-row-title{flex:1;font-size:13px;font-weight:500;color:#1a1814}
+.task-row-title.done-title{color:#8C8C8C;text-decoration:line-through}
+.proj-label{font-size:11px;font-weight:600}
+.status-pill{font-size:11px;padding:3px 10px;border-radius:20px;background:#f3f0e8;color:#8C8C8C;font-weight:500}
+
+/* ─── TODAY/TOMORROW ────────────────────────────────────────────────────────*/
+.today-section{margin-bottom:26px}
+.today-section-hd{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.today-section-hd h3{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#8C8C8C;margin:0}
+.empty-msg{font-size:13px;color:#D9D9D9;padding:8px 0}
+
+/* ─── ACTIVITY ──────────────────────────────────────────────────────────────*/
+.act-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F5F5F5;font-size:13px}
+.act-icon{width:20px;text-align:center;color:#C697D8;font-size:13px}
+
+/* ─── MODALS ────────────────────────────────────────────────────────────────*/
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.2);z-index:100;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-box{background:#fff;border-radius:24px;padding:28px;box-shadow:0 24px 80px rgba(0,0,0,0.12);max-height:88vh;overflow-y:auto}
+.modal-hd{display:flex;align-items:center;margin-bottom:20px}
+.modal-hd h2{font-size:16px;font-weight:700;margin:0;flex:1;letter-spacing:-0.01em}
+.modal-close{background:none;border:none;font-size:22px;color:#8C8C8C;line-height:1;padding:0;cursor:pointer;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background 0.15s}
+.modal-close:hover{background:#F5F5F5}
+.form-label{display:block;font-size:10px;font-weight:700;color:#8C8C8C;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:5px}
+.form-group{margin-bottom:14px}
+.form-input{
+  width:100%;padding:9px 12px;
+  border:1.5px solid #E8E8E8;border-radius:10px;
+  font-size:13px;color:#1a1814;background:#fff;
+  transition:border-color 0.15s;
+}
+.form-input:focus{border-color:#C697D8;outline:none}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-primary{
+  padding:10px;
+  background:transparent;
+  color:#1a1814;border:1px solid #1a1814;border-radius:12px;
+  font-size:14px;font-weight:600;width:100%;cursor:pointer;
+  transition:background 0.15s,color 0.15s;
+}
+.btn-primary:hover{background:#1a1814;color:#fbfaf6}
+.btn-danger{padding:9px 14px;background:transparent;color:#EF6C1F;border:1px solid rgba(239,108,31,0.45);border-radius:10px;font-size:13px;cursor:pointer;font-weight:500;transition:background 0.15s,color 0.15s,border-color 0.15s}
+.btn-danger:hover{background:#EF6C1F;color:#fbfaf6;border-color:#EF6C1F}
+.btn-secondary{padding:9px 14px;background:#f3f0e8;color:rgba(26,24,20,0.7);border:1px solid rgba(26,24,20,0.12);border-radius:10px;font-size:13px;cursor:pointer;transition:background 0.15s,color 0.15s,border-color 0.15s}
+.btn-secondary:hover{background:#1a1814;color:#fbfaf6;border-color:#1a1814}
+.subtask-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.subtask-title{flex:1;font-size:13px}
+.subtask-title.done{color:#8C8C8C;text-decoration:line-through}
+.modal-footer{display:flex;gap:8px;margin-top:10px}
+
+/* ─── IMPORT ────────────────────────────────────────────────────────────────*/
+.import-row{border:1.5px solid #E8E8E8;border-radius:12px;margin-bottom:8px;background:#fff;transition:opacity 0.1s}
+.import-row.unchecked{opacity:0.35}
+.import-row-top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+.import-row-bottom{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:0 12px 10px 34px}
+.import-title-input{flex:1;border:none;background:transparent;font-size:13px;color:#1a1814;font-weight:500}
+.import-sel{font-size:11px;padding:4px 6px;border:1.5px solid #E8E8E8;border-radius:8px;background:#F5F5F5;color:#434343;cursor:pointer;width:100%}
+.import-field-label{font-size:9px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#8C8C8C;margin-bottom:2px}
+.import-field{display:flex;flex-direction:column}
+.import-textarea{width:100%;min-height:160px;padding:12px;border:1.5px solid #E8E8E8;border-radius:12px;font-size:13px;resize:vertical;font-family:monospace;background:#F5F5F5}
+.import-textarea:focus{border-color:#C697D8;outline:none}
+
+/* ─── COLOR PICKER ──────────────────────────────────────────────────────────*/
+.color-picker{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap}
+.color-swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;transition:transform 0.1s;border:2px solid transparent}
+.color-swatch.selected{box-shadow:0 0 0 2px #fff,0 0 0 4px #9327C3;transform:scale(1.1)}
+
+/* ─── PROJECT MODAL ─────────────────────────────────────────────────────────*/
+.proj-modal-box{width:340px}
+
+/* ─── SORT BUTTONS ──────────────────────────────────────────────────────────*/
+.sort-toggle{display:flex;gap:4px;align-items:center}
+.sort-btn{padding:5px 12px;border:1px solid rgba(26,24,20,0.12);border-radius:20px;background:#fff;font-size:11px;font-weight:500;color:rgba(26,24,20,0.65);cursor:pointer;transition:all 0.15s}
+.sort-btn:hover{border-color:rgba(26,24,20,0.3);color:#1a1814}
+.sort-btn.active{background:#1a1814;color:#fbfaf6;border-color:#1a1814}
+
+/* ─── BULK BAR ──────────────────────────────────────────────────────────────*/
+.bulk-bar{display:none;align-items:center;gap:8px;padding:10px 14px;background:#fff;border:1px solid rgba(26,24,20,0.12);border-radius:14px;margin-bottom:16px}
+.bulk-bar.visible{display:flex}
+.bulk-count{font-size:13px;font-weight:600;color:#1a1814;flex:1}
+.bulk-del-btn{padding:6px 14px;background:transparent;color:#EF6C1F;border:1px solid rgba(239,108,31,0.45);border-radius:20px;font-size:12px;cursor:pointer;font-weight:500;transition:background 0.15s,color 0.15s,border-color 0.15s}
+.bulk-del-btn:hover{background:#EF6C1F;color:#fbfaf6;border-color:#EF6C1F}
+.select-all-btn{padding:6px 12px;background:#f3f0e8;color:rgba(26,24,20,0.7);border:1px solid rgba(26,24,20,0.12);border-radius:20px;font-size:12px;cursor:pointer;transition:background 0.15s,color 0.15s,border-color 0.15s}
+.select-all-btn:hover{background:#1a1814;color:#fbfaf6;border-color:#1a1814}
+.cancel-sel-btn{padding:6px 12px;background:transparent;color:rgba(26,24,20,0.65);border:1px solid rgba(26,24,20,0.12);border-radius:20px;font-size:12px;cursor:pointer;transition:background 0.15s,color 0.15s,border-color 0.15s}
+.cancel-sel-btn:hover{background:#1a1814;color:#fbfaf6;border-color:#1a1814}
+
+/* ─── LOADING ───────────────────────────────────────────────────────────────*/
+.loading-screen{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:14px}
+.loading-spinner{width:32px;height:32px;border:3px solid #F0F0F0;border-top-color:#9327C3;border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── BACK BUTTON ───────────────────────────────────────────────────────────*/
+.back-btn{display:none;align-items:center;gap:6px;background:none;border:none;color:#8C8C8C;font-size:13px;font-weight:500;cursor:pointer;padding:0;margin-bottom:14px}
+.back-btn:hover{color:#9327C3}
+.back-btn svg{width:16px;height:16px;flex-shrink:0}
+@media(max-width:768px){.back-btn{display:flex}}
+
+/* ─── PIPELINE ──────────────────────────────────────────────────────────────*/
+.pipeline-header{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.pipeline-select{padding:7px 14px;border:1.5px solid #E8E8E8;border-radius:20px;font-size:13px;font-weight:500;color:#1a1814;background:#fff;cursor:pointer;min-width:160px}
+.pipeline-select:focus{border-color:#C697D8;outline:none}
+.pipeline-actions{display:flex;gap:6px;margin-left:auto}
+.pipe-btn{padding:6px 14px;border:1px solid rgba(26,24,20,0.12);border-radius:20px;font-size:12px;font-weight:500;color:rgba(26,24,20,0.7);background:#fff;cursor:pointer;transition:all 0.15s}
+.pipe-btn:hover{background:#1a1814;color:#fbfaf6;border-color:#1a1814}
+.pipe-btn.primary{background:#1a1814;color:#fbfaf6;border-color:#1a1814}
+.pipe-btn.primary:hover{background:#0f0e0c;border-color:#0f0e0c}
+.pipeline-board{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding-bottom:16px;min-height:60vh}
+.pipe-col{min-width:260px;max-width:290px;background:#fff;border:1px solid rgba(26,24,20,0.08);border-radius:16px;padding:14px;flex-shrink:0}
+.pipe-col.drag-over-col{background:linear-gradient(135deg,rgba(188,131,215,0.08),rgba(247,162,103,0.08));outline:2px dashed #C697D8}
+.pipe-col-header{display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.pipe-col-title{flex:1;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#434343;border:none;background:transparent;cursor:pointer;padding:2px 4px;border-radius:4px}
+.pipe-col-title:focus{outline:1px solid #C697D8;background:#F5F5F5}
+.pipe-col-count{font-size:11px;color:#8C8C8C;background:#F5F5F5;padding:2px 7px;border-radius:10px}
+.pipe-col-del{background:none;border:none;cursor:pointer;color:#D9D9D9;font-size:16px;padding:2px 4px;border-radius:4px;line-height:1}
+.pipe-col-del:hover{color:#EF6C1F;background:#FFF3EE}
+.pipe-col-drag{color:#D9D9D9;cursor:grab;font-size:13px;padding:2px}
+.pipe-card{background:#FAFAFA;border:1px solid rgba(26,24,20,0.06);border-radius:12px;padding:11px 12px;margin-bottom:7px;cursor:pointer;transition:transform 0.1s,border-color 0.12s,background 0.12s;user-select:none;position:relative}
+.pipe-card:hover{transform:translateY(-1px);border-color:rgba(26,24,20,0.18);background:#fff}
+.pipe-card.dragging{opacity:0.4}
+.pipe-card-title{font-size:13px;font-weight:500;color:#1a1814;margin-bottom:6px;line-height:1.4}
+.pipe-card-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pipe-card-prio{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.pipe-card-name{font-size:11px;color:#8C8C8C}
+.pipe-add-card{width:100%;padding:8px;border:1.5px dashed #E8E8E8;border-radius:10px;background:transparent;font-size:12px;color:#8C8C8C;cursor:pointer;text-align:left;transition:border-color 0.15s,color 0.15s;margin-top:4px}
+.pipe-add-card:hover{border-color:#C697D8;color:#9327C3}
+.add-col-btn{min-width:48px;height:48px;border:1.5px dashed #E8E8E8;border-radius:12px;background:transparent;font-size:20px;color:#8C8C8C;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;align-self:flex-start;margin-top:0;transition:border-color 0.15s,color 0.15s}
+.add-col-btn:hover{border-color:#9327C3;color:#9327C3}
+
+/* Pipeline card modal */
+.pipe-modal-box{width:540px}
+.pipe-field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+/* ─── TAG CHIPS ─────────────────────────────────────────────────────────────*/
+.tag-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:linear-gradient(135deg,rgba(188,131,215,0.15),rgba(247,162,103,0.15));border:1px solid #C697D8;border-radius:20px;font-size:11px;font-weight:500;color:#9327C3}
+.tag-chip button{background:none;border:none;cursor:pointer;color:#C697D8;font-size:13px;line-height:1;padding:0 0 0 2px}
+.tag-chip button:hover{color:#9327C3}
+.subcat-suggestion{padding:7px 10px;font-size:12px;color:#434343;cursor:pointer;border-radius:6px}
+.subcat-suggestion:hover{background:#F5F5F5}
+.subcat-suggestion.new-tag{color:#9327C3;font-weight:500}
+/* ─── NEW TASK BAR ──────────────────────────────────────────────────────────*/
+.new-task-bar{display:flex;align-items:center;gap:8px;margin-top:10px}
+.new-task-bar input{flex:1;padding:8px 14px;border:1.5px dashed #D9D9D9;border-radius:10px;font-size:13px;background:#fff;color:#1a1814}
+.new-task-bar input:focus{border-color:#C697D8;border-style:solid;outline:none}
+
+/* ─── MOBILE ─────────────────────────────────────────────────────────────────*/
+#mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #F0F0F0;z-index:50;padding:4px 0 calc(4px + env(safe-area-inset-bottom));justify-content:space-around}
+.mob-nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;padding:7px 10px;color:#8C8C8C;font-size:10px;font-weight:500;cursor:pointer;border-radius:8px;transition:color 0.1s;min-width:52px}
+.mob-nav-btn.active{color:#9327C3}
+.mob-nav-btn .mob-icon{font-size:22px;line-height:1.1}
+#sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:60;backdrop-filter:blur(2px)}
+#sidebar-overlay.visible{display:block}
+#mob-fab{display:none;position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));right:16px;z-index:45;width:52px;height:52px;border-radius:50%;background:#1a1814;color:#fbfaf6;border:none;font-size:26px;box-shadow:0 4px 16px rgba(26,24,20,0.25);align-items:center;justify-content:center;cursor:pointer;line-height:1}
+
+@media(max-width:768px){
+  #app{flex-direction:column;height:100dvh}
+  #topbar{display:none !important}
+  #sidebar{display:none;position:fixed;left:0;top:0;bottom:0;z-index:70;width:78vw;max-width:280px;transform:translateX(-100%);transition:transform 0.25s ease;box-shadow:4px 0 30px rgba(0,0,0,0.1)}
+  #sidebar.open{display:flex;transform:translateX(0)}
+  #main{padding:14px 14px calc(80px + env(safe-area-inset-bottom));flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #mobile-nav{display:flex}
+  #mob-fab{display:flex}
+  .import-btn-fixed{display:none}
+  h1.page-title{font-size:18px}
+  .stat-grid{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:18px}
+  .stat-card{padding:14px 16px}
+  .stat-num{font-size:22px}
+  .proj-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .kanban{overflow-x:auto;padding-bottom:14px;gap:10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .kanban-col{min-width:78vw;max-width:85vw;flex-shrink:0;scroll-snap-align:start}
+  #view-project>div:first-child{flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .sort-toggle{order:4;width:100%}
+  .sort-btn{flex:1;text-align:center;padding:5px 4px}
+  .filter-row{gap:5px}
+  .filter-row select{font-size:11px;padding:5px 8px}
+  .task-row{flex-wrap:wrap;gap:4px;padding:10px 12px}
+  .task-row-title{width:100%;font-size:13px}
+  .modal-overlay{align-items:flex-end;padding:0}
+  .modal-box{border-radius:24px 24px 0 0;width:100% !important;max-width:100% !important;max-height:93dvh;padding:20px 18px calc(24px + env(safe-area-inset-bottom))}
+  .import-box{width:100%}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .bulk-bar{flex-wrap:wrap;gap:6px}
+  .bulk-count{flex:none;width:100%}
+  .proj-drag-handle{display:block !important}
+  .proj-actions{display:flex !important}
+}
+@media(max-width:390px){
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .proj-grid{grid-template-columns:1fr}
+  .kanban-col{min-width:88vw}
+  .form-grid{grid-template-columns:1fr}
+  .import-row-bottom{grid-template-columns:1fr 1fr}
+}
+
+/* ─── TOASTS ─────────────────────────────────────────────────────────────────*/
+#cw-toasts{position:fixed;top:20px;right:20px;z-index:10000;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:90vw}
+.cw-toast{background:#fff;border-radius:12px;padding:10px 16px;box-shadow:0 4px 20px rgba(0,0,0,0.12);font-size:13px;color:#1a1814;max-width:340px;animation:cwToastIn 0.18s ease-out;pointer-events:auto;display:flex;align-items:center;gap:10px;border-left:3px solid #9327C3;line-height:1.4}
+.cw-toast.error{border-left-color:#EF6C1F;background:#FFF3EE;color:#8C1F58}
+.cw-toast.success{border-left-color:#5ED2C3}
+.cw-toast.info{border-left-color:#8AD3F4}
+.cw-toast.fade-out{opacity:0;transform:translateX(20px);transition:opacity 0.2s,transform 0.2s}
+@keyframes cwToastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:768px){#cw-toasts{top:auto;bottom:90px;right:10px;left:10px}.cw-toast{max-width:100%}}
+
+/* ─── LOGIN SCREEN ──────────────────────────────────────────────────────────*/
+#login-screen{position:fixed;inset:0;background:#fbfaf6;display:none;align-items:center;justify-content:center;z-index:9999;padding:20px}
+.login-card{width:100%;max-width:360px;background:#fff;border:1px solid #e5e3dc;border-radius:14px;padding:32px 28px;box-shadow:0 4px 24px rgba(0,0,0,0.04)}
+.login-logo{font-size:20px;font-weight:700;letter-spacing:-0.02em;color:#1a1814;margin-bottom:4px}
+.login-sub{font-size:13px;color:#8C8C8C;margin-bottom:24px}
+#login-form{display:flex;flex-direction:column;gap:10px}
+#login-form input{padding:11px 13px;border:1px solid #e5e3dc;border-radius:8px;font-size:14px;background:#fff;color:#1a1814;outline:none;transition:border-color 0.15s}
+#login-form input:focus{border-color:#9327C3}
+#login-submit{margin-top:6px;padding:11px;border:none;border-radius:8px;background:#1a1814;color:#fbfaf6;font-size:14px;font-weight:600;cursor:pointer;transition:opacity 0.15s}
+#login-submit:hover{opacity:0.9}
+#login-submit:disabled{opacity:0.5;cursor:not-allowed}
+.login-error{color:#EF6C1F;font-size:12px;min-height:16px;margin-top:4px}
+#logout-btn{color:rgba(251,250,246,0.5);font-size:12px}
+#logout-btn:hover{color:#F49977}
+</style>
+</head>
+<body>
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">TassiDos</div>
+    <p class="login-sub">Bitte einloggen</p>
+    <form id="login-form" autocomplete="on">
+      <input type="email" id="login-email" placeholder="Email" required autocomplete="email">
+      <input type="password" id="login-password" placeholder="Passwort" required autocomplete="current-password">
+      <button type="submit" id="login-submit">Login</button>
+      <div id="login-error" class="login-error"></div>
+    </form>
+  </div>
+</div>
+<div id="app" style="display:none">
+  <!-- Sidebar overlay for mobile -->
+  <div id="sidebar-overlay"></div>
+
+  <div id="sidebar">
+    <div class="logo">TassiDos</div>
+    <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">◻</span>Dashboard</button>
+    <button class="nav-btn" data-view="today"><span class="nav-icon">☀️</span>Heute</button>
+    <button class="nav-btn" data-view="tomorrow"><span class="nav-icon">🌤</span>Morgen</button>
+    <button class="nav-btn" data-view="all"><span class="nav-icon">⊞</span>Alle Tasks</button>
+    <div class="section-label">Projekte</div>
+    <div id="proj-nav"></div>
+    <button class="nav-btn" id="add-proj-btn" style="color:rgba(251,250,246,0.5);font-size:12px"><span class="nav-icon">+</span>Neues Projekt</button>
+    <div class="sidebar-bottom">
+      <button class="nav-btn" data-view="pipeline"><span class="nav-icon">🔀</span>Pipeline</button>
+      <button class="nav-btn" data-view="activity"><span class="nav-icon">📋</span>Aktivität</button>
+      <button class="nav-btn" data-view="archive"><span class="nav-icon">📦</span>Archiv</button>
+      <button class="nav-btn" id="logout-btn"><span class="nav-icon">⎋</span>Logout</button>
+    </div>
+  </div>
+
+  <div id="main">
+    <!-- TOP BAR -->
+    <div id="topbar" style="display:flex;justify-content:flex-end;margin-bottom:20px">
+      <button class="import-btn-fixed" id="import-btn">⬆ Import</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-sub" id="dash-greeting"></p>
+      <div class="stat-grid">
+        <div class="stat-card" id="stat-active"><div class="stat-num" id="sn-active">0</div><div class="stat-label">Aktive Tasks</div></div>
+        <div class="stat-card" id="stat-done"><div class="stat-num" id="sn-done" style="color:#10b981">0</div><div class="stat-label">Erledigt</div></div>
+        <div class="stat-card" id="stat-overdue" style="cursor:pointer"><div class="stat-num" id="sn-overdue" style="color:#ef4444">0</div><div class="stat-label">Überfällig</div></div>
+        <div class="stat-card" id="stat-today" style="cursor:pointer"><div class="stat-num" id="sn-today" style="color:#f59e0b">0</div><div class="stat-label">Heute fällig</div></div>
+      </div>
+      <div class="section-title">Projekte</div>
+      <div class="proj-grid" id="dash-proj-grid"></div>
+    </div>
+
+    <!-- TODAY -->
+    <div class="view" id="view-today">
+      <h1 class="page-title">Heute</h1>
+      <p class="page-sub" id="today-date"></p>
+      <div id="today-content"></div>
+    </div>
+
+    <!-- TOMORROW -->
+    <div class="view" id="view-tomorrow">
+      <h1 class="page-title">Morgen</h1>
+      <p class="page-sub" id="tomorrow-date"></p>
+      <div id="tomorrow-content"></div>
+    </div>
+
+    <!-- ALL TASKS -->
+    <div class="view" id="view-all">
+      <h1 class="page-title">Alle Tasks</h1>
+      <div class="filter-row" id="filter-row"></div>
+      <div class="tasks-table" id="all-tasks-table"></div>
+    </div>
+
+    <!-- PROJECT BOARD -->
+    <div class="view" id="view-project">
+      <button class="back-btn" id="proj-back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Dashboard
+      </button>
+      <div class="bulk-bar" id="bulk-bar">
+        <span class="bulk-count" id="bulk-count">0 ausgewählt</span>
+        <button class="select-all-btn" id="bulk-select-all">Alle auswählen</button>
+        <button class="bulk-del-btn" id="bulk-delete-btn">🗑 Löschen</button>
+        <button class="cancel-sel-btn" id="bulk-cancel-btn">Abbrechen</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:22px;flex-wrap:wrap">
+        <span id="proj-board-dot" class="proj-dot"></span>
+        <h1 class="page-title" id="proj-board-title" style="margin:0"></h1>
+        <span id="proj-board-count" style="color:#9ca3af;font-size:13px"></span>
+        <div class="sort-toggle" style="margin-left:auto;gap:4px">
+          <span style="font-size:11px;color:#9ca3af;margin-right:2px">Sortierung:</span>
+          <button class="sort-btn active" data-sort="priority">Priorität</button>
+          <button class="sort-btn" data-sort="deadline">Fälligkeit</button>
+          <button class="sort-btn" data-sort="lead">Lead</button>
+          <button class="sort-btn" data-sort="manual">Manuell</button>
+        </div>
+        <button id="select-mode-btn" style="padding:7px 14px;background:#f3f0e8;border:1px solid rgba(26,24,20,0.12);border-radius:20px;font-size:12px;font-weight:500;color:rgba(26,24,20,0.7);cursor:pointer">Auswählen</button>
+        <button id="new-task-btn" style="padding:7px 18px;background:transparent;color:#1a1814;border:1px solid #1a1814;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer">+ Neuer Task</button>
+      </div>
+      <div class="kanban" id="kanban-board"></div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="view" id="view-activity">
+      <h1 class="page-title">Aktivität</h1>
+      <div id="activity-list" style="margin-top:8px;max-width:600px"></div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="view" id="view-pipeline">
+      <div class="pipeline-header">
+        <select class="pipeline-select" id="pipeline-select"></select>
+        <div class="pipeline-actions">
+          <button class="pipe-btn" id="pipe-rename-btn">✎ Umbenennen</button>
+          <button class="pipe-btn" id="pipe-del-pipeline-btn">✕ Pipeline löschen</button>
+          <button class="pipe-btn primary" id="pipe-new-btn">+ Neue Pipeline</button>
+        </div>
+      </div>
+      <div class="pipeline-board" id="pipeline-board"></div>
+    </div>
+
+    <!-- ARCHIVE -->
+    <div class="view" id="view-archive">
+      <h1 class="page-title">Archiv</h1>
+      <div id="archive-list" style="margin-top:8px;max-width:500px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TASK MODAL -->
+<div class="modal-overlay" id="task-modal" style="display:none">
+  <div class="modal-box" style="width:510px">
+    <div class="modal-hd">
+      <h2 id="task-modal-title">Task bearbeiten</h2>
+      <button class="modal-close" id="task-modal-close">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Titel</label>
+      <input class="form-input" id="f-title" placeholder="Task-Titel..." style="font-size:15px;font-weight:500">
+    </div>
+    <div class="form-grid" style="margin-bottom:14px">
+      <div class="form-group" style="margin:0"><label class="form-label">Projekt</label><select class="form-input" id="f-project"></select></div>
+      <div class="form-group" style="margin:0"><label class="form-label">Status</label>
+        <select class="form-input" id="f-status">
+          <option value="planned">Zu Besprechen</option><option value="in_progress">In Bearbeitung</option><option value="done">Done</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0"><label class="form-label">Priorität</label>
+        <select class="form-input" id="f-priority">
+          <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0"><label class="form-label">Kategorie</label>
+        <select class="form-input" id="f-category">
+          <option value="call">📞 call</option><option value="meeting">🗓 meeting</option><option value="whatsapp">💬 whatsapp</option>
+          <option value="email">✉️ email</option><option value="travel">✈️ travel</option><option value="errand">🛒 errand</option>
+          <option value="payment">💳 payment</option><option value="strategy">♟️ strategy</option><option value="writing">✍️ writing</option>
+          <option value="admin">📋 admin</option><option value="follow_up">🔁 follow_up</option><option value="personal">👤 personal</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0" id="f-subcategory-group">
+        <label class="form-label">Tag / Label</label>
+        <div id="f-subcategory-ui" style="display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;border:1.5px solid #E8E8E8;border-radius:10px;min-height:36px;align-items:center;background:#fff;cursor:text">
+        </div>
+        <input id="f-subcat-input" placeholder="Tag eingeben + Enter…" style="margin-top:6px;width:100%;padding:7px 10px;border:1.5px solid #E8E8E8;border-radius:8px;font-size:12px;color:#1a1814;outline:none;display:none">
+        <div id="f-subcat-suggestions" style="display:none;margin-top:4px;background:#fff;border:1.5px solid #E8E8E8;border-radius:10px;padding:4px;max-height:140px;overflow-y:auto"></div>
+      </div>
+      <div class="form-group" style="margin:0"><label class="form-label">Deadline</label><input type="date" class="form-input" id="f-deadline"></div>
+      <div class="form-group" style="margin:0"><label class="form-label">Lead / Person</label>
+        <select class="form-input" id="f-assignee">
+          <option value="">— niemand —</option>
+          <option value="Tassilo">Tassilo</option>
+          <option value="Marius">Marius</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Beschreibung</label>
+      <textarea class="form-input" id="f-desc" rows="2" placeholder="Optional..." style="resize:vertical"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Subtasks</label>
+      <div id="subtask-list"></div>
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <input class="form-input" id="new-subtask-input" placeholder="Subtask hinzufügen..." style="flex:1">
+        <button class="btn-secondary" id="add-subtask-btn" style="padding:8px 12px">+</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notizen</label>
+      <textarea class="form-input" id="f-notes" rows="2" placeholder="Optional..." style="resize:vertical"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" id="task-save-btn">Speichern</button>
+      <button class="btn-danger" id="task-delete-btn" style="display:none">Löschen</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECT MODAL -->
+<div class="modal-overlay" id="proj-modal" style="display:none">
+  <div class="modal-box proj-modal-box">
+    <div class="modal-hd">
+      <h2 id="proj-modal-title">Neues Projekt</h2>
+      <button class="modal-close" id="proj-modal-close">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Name</label>
+      <input class="form-input" id="proj-name-input" placeholder="Projektname...">
+    </div>
+    <div class="color-picker" id="color-picker"></div>
+    <button class="btn-primary" id="proj-save-btn">Erstellen</button>
+  </div>
+</div>
+
+<!-- SUBCAT MANAGER MODAL -->
+<div class="modal-overlay" id="subcat-modal" style="display:none">
+  <div class="modal-box" style="width:380px">
+    <div class="modal-hd">
+      <h2 id="subcat-modal-title">Subkategorien verwalten</h2>
+      <button class="modal-close" id="subcat-modal-close">×</button>
+    </div>
+    <p style="font-size:12px;color:#8C8C8C;margin-bottom:14px" id="subcat-modal-cat"></p>
+    <div id="subcat-list" style="margin-bottom:12px"></div>
+    <div style="display:flex;gap:8px">
+      <input class="form-input" id="subcat-new-input" placeholder="Neue Subkategorie..." style="flex:1">
+      <button class="btn-primary" id="subcat-add-btn" style="width:auto;padding:9px 16px">+</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIPELINE CARD MODAL -->
+<div class="modal-overlay" id="pipe-card-modal" style="display:none">
+  <div class="modal-box pipe-modal-box">
+    <div class="modal-hd">
+      <h2 id="pipe-card-modal-title">Karte bearbeiten</h2>
+      <button class="modal-close" id="pipe-card-modal-close">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Titel</label>
+      <input class="form-input" id="pc-title" placeholder="Kartenname..." style="font-size:15px;font-weight:500">
+    </div>
+    <div class="pipe-field-row">
+      <div class="form-group" style="margin:0"><label class="form-label">Vorname</label><input class="form-input" id="pc-firstname" placeholder="Vorname"></div>
+      <div class="form-group" style="margin:0"><label class="form-label">Nachname</label><input class="form-input" id="pc-lastname" placeholder="Nachname"></div>
+    </div>
+    <div class="pipe-field-row">
+      <div class="form-group" style="margin:0"><label class="form-label">URL / Website</label><input class="form-input" id="pc-url" placeholder="https://..."></div>
+      <div class="form-group" style="margin:0"><label class="form-label">LinkedIn</label><input class="form-input" id="pc-linkedin" placeholder="linkedin.com/in/..."></div>
+    </div>
+    <div class="pipe-field-row">
+      <div class="form-group" style="margin:0"><label class="form-label">Priorität</label>
+        <select class="form-input" id="pc-priority">
+          <option value="high">🔴 High</option><option value="medium" selected>🟡 Medium</option><option value="low">⚪ Low</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0"><label class="form-label">Verknüpfte Aufgabe</label>
+        <select class="form-input" id="pc-task"></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notizen</label>
+      <textarea class="form-input" id="pc-notes" rows="2" placeholder="Notizen..." style="resize:vertical"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Kommentar</label>
+      <textarea class="form-input" id="pc-comment" rows="2" placeholder="Kommentar..." style="resize:vertical"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" id="pc-save-btn">Speichern</button>
+      <button class="btn-secondary" id="pc-create-task-btn" style="display:none" title="Karte als Aufgabe in TassiDos anlegen">📋 Als Aufgabe anlegen</button>
+      <button class="btn-danger" id="pc-delete-btn" style="display:none">Löschen</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIPE NAME MODAL -->
+<div class="modal-overlay" id="pipe-name-modal" style="display:none">
+  <div class="modal-box" style="width:340px">
+    <div class="modal-hd">
+      <h2 id="pipe-name-modal-title">Neue Pipeline</h2>
+      <button class="modal-close" id="pipe-name-modal-close">×</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Name</label>
+      <input class="form-input" id="pipe-name-input" placeholder="Pipeline-Name...">
+    </div>
+    <button class="btn-primary" id="pipe-name-save-btn">Erstellen</button>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="modal-overlay" id="import-modal" style="display:none">
+  <div class="modal-box import-box">
+    <div class="modal-hd">
+      <h2 id="import-modal-title">Tasks importieren</h2>
+      <button class="modal-close" id="import-modal-close">×</button>
+    </div>
+    <div id="import-step1">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:10px">Liste einfügen — ein Task pro Zeile. Bullets, Zahlen, Striche werden bereinigt.</p>
+      <textarea class="import-textarea" id="import-raw" placeholder="- Call Marcus&#10;- Wohnung putzen&#10;- Pitch deck fertigstellen"></textarea>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:10px">
+        <button class="btn-primary" id="import-parse-btn" style="width:auto;padding:9px 20px">Tasks parsen →</button>
+        <span id="import-hint" style="font-size:12px;color:#9ca3af"></span>
+      </div>
+    </div>
+    <div id="import-step2" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px">
+        <span style="font-size:13px;color:#6b7280" id="import-count-label"></span>
+        <div style="display:flex;gap:6px">
+          <button class="btn-secondary" id="import-all-btn" style="padding:5px 10px;font-size:12px">Alle</button>
+          <button class="btn-secondary" id="import-none-btn" style="padding:5px 10px;font-size:12px">Keine</button>
+        </div>
+      </div>
+      <div id="import-task-list" style="max-height:55vh;overflow-y:auto;margin-bottom:12px"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-secondary" id="import-back-btn">← Zurück</button>
+        <button class="btn-primary" id="import-do-btn" style="margin-left:auto;width:auto;padding:9px 20px">Importieren</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const CAT_ICONS={call:"📞",meeting:"🗓",whatsapp:"💬",email:"✉️",travel:"✈️",errand:"🛒",payment:"💳",strategy:"♟️",writing:"✍️",admin:"📋",follow_up:"🔁",personal:"👤"};
+// Subcategories: user-managed per category, stored in Supabase activity table
+let subcategoryMap = {}; // { category: ["sub1","sub2",...] }
+
+async function loadSubcategories(){
+  try{
+    const rows=await db("GET","activity","","?id=eq.__subcats__");
+    if(rows&&rows.length>0&&rows[0].title){
+      subcategoryMap=JSON.parse(rows[0].title);
+      localStorage.setItem("cw_subcats",rows[0].title);
+      return;
+    }
+  }catch(e){}
+  const local=localStorage.getItem("cw_subcats");
+  if(local){ try{ subcategoryMap=JSON.parse(local); }catch(e){ subcategoryMap={}; } }
+}
+async function saveSubcategories(){
+  localStorage.setItem("cw_subcats",JSON.stringify(subcategoryMap));
+  try{
+    await db("POST","activity",{
+      id:"__subcats__",
+      action:"subcats_saved",
+      task_id:null,
+      timestamp:Date.now(),
+      status:null,
+      title:JSON.stringify(subcategoryMap)
+    });
+  }catch(e){ console.log("Subcats saved to localStorage only"); }
+}
+function getSubcats(cat){ return subcategoryMap[cat]||[]; }
+const PRIO_COLORS={high:"#EF6C1F",medium:"#9327C3",low:"#8C8C8C"};
+// Lead / Personenzuordnung
+const LEADS=["Tassilo","Marius"];
+const LEAD_COLORS={Tassilo:"#8AD3F4",Marius:"#5ED2C3"};
+const STATUS_LABELS={planned:"Zu Besprechen",in_progress:"In Bearbeitung",done:"Done"};
+const STATUS_COLORS={planned:"#8AD3F4",in_progress:"#9327C3",done:"#5ED2C3"};
+
+const DEFAULT_PROJECTS = [
+  {id:"austausch-gf",name:"Austausch GF",color:"#9327C3",archived:false},
+];
+
+const SAMPLE_TASKS = [];
+
+// ─── HELPERS: UID + TOAST ────────────────────────────────────────────────────
+function uid(suffix=""){
+  if(typeof crypto!=="undefined"&&crypto.randomUUID){
+    return crypto.randomUUID().replace(/-/g,"")+suffix;
+  }
+  return Date.now().toString(36)+Math.random().toString(36).slice(2,10)+suffix;
+}
+
+let _lastToastMsg="", _lastToastAt=0;
+function notify(msg, type="info", durationMs=3000){
+  // Dedupe identical toasts within 1s to avoid spam on bulk failures
+  const now=Date.now();
+  if(msg===_lastToastMsg && (now-_lastToastAt)<1000) return;
+  _lastToastMsg=msg; _lastToastAt=now;
+  let host=document.getElementById("cw-toasts");
+  if(!host){ host=document.createElement("div"); host.id="cw-toasts"; document.body.appendChild(host); }
+  const t=document.createElement("div");
+  t.className="cw-toast "+type;
+  t.textContent=msg;
+  host.appendChild(t);
+  setTimeout(()=>{ t.classList.add("fade-out"); setTimeout(()=>t.remove(),220); }, durationMs);
+}
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+// ─── SUPABASE CONFIG ─────────────────────────────────────────────────────────
+// ⚠️ NEUE INSTANZ FÜR DIE GF-ZUSAMMENARBEIT — eigene Supabase, getrennt von der Privat-App.
+//    Schritte siehe SETUP.md. Beide Werte aus: Supabase Dashboard → Project Settings → API.
+const SUPA_URL = "https://ruzjigjdopgjkgxpfqya.supabase.co";
+const SUPA_KEY = "sb_publishable_qg34Vk-bGHfBC3EhK8wiHA__PfF96W1";
+const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+let _authToken = null; // access token of current session; falls back to anon key
+
+async function db(method, table, body=null, query="") {
+  const h = {
+    "apikey": SUPA_KEY,
+    "Authorization": "Bearer " + (_authToken || SUPA_KEY),
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+  };
+  if(method==="POST")   h["Prefer"] = "resolution=merge-duplicates,return=minimal";
+  if(method==="DELETE") h["Prefer"] = "return=minimal";
+  try {
+    const r = await fetch(SUPA_URL+"/rest/v1/"+table+query, {method, headers:h, body:body?JSON.stringify(body):null});
+    if(!r.ok) {
+      const txt = await r.text().catch(()=>"");
+      console.error("DB",method,table,r.status,txt);
+      if(method!=="GET") notify("Speichern fehlgeschlagen ("+r.status+")","error",4000);
+      return method==="GET"?[]:r;
+    }
+    if(method==="GET") return r.json();
+    return r;
+  } catch(e) {
+    console.error("DB fetch error",e);
+    if(method!=="GET") notify("Verbindung fehlgeschlagen — offline?","error",4000);
+    return method==="GET"?[]:null;
+  }
+}
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let projects = [];
+let tasks    = [];
+let activity = [];
+
+let currentView = "dashboard";
+let currentProjectId = null;
+let editingTaskId = null;
+let selectedProjColor = "#6366f1";
+let importParsed = [];
+let dragTaskId = null;
+let kanbanSort = "priority"; // "priority" | "deadline" | "manual"
+let selectMode = false;
+let selectedTaskIds = new Set();
+
+function saveProject(p){
+  localStorage.setItem("cw_projects",JSON.stringify(projects));
+  if(window.location.protocol==="file:") return;
+  const payload={id:p.id,name:p.name,color:p.color,archived:p.archived||false};
+  if(p.parentId) payload.parent_id=p.parentId;
+  db("POST","projects",payload);
+}
+function deleteProjectDB(id){
+  if(window.location.protocol==="file:"){localStorage.setItem("cw_projects",JSON.stringify(projects));return;}
+  db("DELETE","projects",null,"?id=eq."+id);
+}
+function saveTask(t){
+  // Always mirror to localStorage as backup
+  localStorage.setItem("cw_tasks",JSON.stringify(tasks));
+  if(window.location.protocol==="file:") return;
+  // Send to Supabase without subcategory (add column via SQL first)
+  db("POST","tasks",{
+    id:t.id, title:t.title, description:t.description||"",
+    project_id:t.projectId, status:t.status, category:t.category,
+    priority:t.priority, deadline:t.deadline||null, notes:t.notes||"",
+    assignee:t.assignee||null,
+    subtasks:t.subtasks||[], is_archived:t.isArchived||false,
+    created_at:t.createdAt, updated_at:Date.now()
+  });
+}
+function deleteTaskDB(id){
+  if(window.location.protocol==="file:"){localStorage.setItem("cw_tasks",JSON.stringify(tasks));return;}
+  db("DELETE","tasks",null,"?id=eq."+id);
+}
+function saveActivity(a){
+  db("POST","activity",{id:a.id,action:a.action,task_id:a.taskId,timestamp:a.timestamp,status:a.status||null,title:a.title||null});
+}
+function save(){
+  // legacy - now handled per-item above
+}
+
+function log(action,taskId,extra={}){
+  const a={id:uid("a"),action,taskId,timestamp:Date.now(),...extra};
+  activity.unshift(a);
+  if(activity.length>200) activity.length=200;
+  saveActivity(a); // fire and forget
+}
+
+function addTask(data){
+  const newId=uid("t");
+  const t={...data,id:newId,createdAt:Date.now(),updatedAt:Date.now(),isArchived:false};
+  tasks.push(t);
+  saveTask(t);
+  log("created",t.id,{title:t.title});
+  return t;
+}
+function updateTask(id,updates){
+  const idx=tasks.findIndex(t=>t.id===id);
+  if(idx<0)return;
+  tasks[idx]={...tasks[idx],...updates,updatedAt:Date.now()};
+  saveTask(tasks[idx]);
+  if(updates.status) log("moved",id,{status:updates.status});
+  if(updates.status==="done") log("completed",id);
+}
+function deleteTask(id){
+  const t=tasks.find(x=>x.id===id);
+  if(t) log("deleted",id,{title:t.title});
+  tasks=tasks.filter(x=>x.id!==id);
+  deleteTaskDB(id);
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function fmtDate(ts){if(!ts)return"";return new Date(ts).toLocaleDateString("de-DE",{day:"2-digit",month:"short"});}
+function fmtTime(ts){return new Date(ts).toLocaleString("de-DE",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});}
+function daysLeft(ts){if(!ts)return null;return Math.ceil((ts-Date.now())/86400000);}
+function sameDay(a,b){a=new Date(a);b=new Date(b);return a.getDate()===b.getDate()&&a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear();}
+function isToday(ts){return ts&&sameDay(ts,Date.now());}
+function isTomorrow(ts){const t=new Date();t.setDate(t.getDate()+1);return ts&&sameDay(ts,t);}
+function isOverdue(ts){return ts&&ts<Date.now()&&!isToday(ts);}
+function proj(id){return projects.find(p=>p.id===id)||{color:"#9ca3af",name:"?"};}
+
+function deadlineBadge(deadline){
+  if(!deadline)return"";
+  const d=daysLeft(deadline),over=d<0,today=d===0;
+  const color=over?"#ef4444":today?"#f59e0b":"#6b7280";
+  const bg=over?"#fef2f2":today?"#fffbeb":"#f3f4f6";
+  const label=over?`${Math.abs(d)}d überfällig`:today?"Heute":d===1?"Morgen":`${d}d`;
+  return`<span class="deadline-badge" style="background:${bg};color:${color}">${fmtDate(deadline)} · ${label}</span>`;
+}
+
+function taskCardHTML(t){
+  const p=proj(t.projectId);
+  const doneS=t.subtasks.filter(s=>s.isDone).length;
+  const sel=selectedTaskIds.has(t.id)?" selected":"";
+  return`<div class="task-card${sel}" draggable="true" data-id="${t.id}">
+    <input type="checkbox" class="select-check" data-id="${t.id}" ${selectedTaskIds.has(t.id)?"checked":""}>
+    <div class="task-top">
+      <span class="prio-dot" style="background:${PRIO_COLORS[t.priority]}"></span>
+      <span class="task-title">${esc(t.title)}</span>
+    </div>
+    <div class="task-meta">
+      ${t.assignee?`<span class="lead-tag"><span class="lead-dot" style="background:${LEAD_COLORS[t.assignee]||"#8C8C8C"}"></span>${esc(t.assignee)}</span>`:""}
+      ${t.category?`<span class="cat-tag">${CAT_ICONS[t.category]||""} ${t.category}</span>`:""}
+      ${t.subcategory?t.subcategory.split(",").filter(Boolean).map(tag=>`<span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(188,131,215,0.12);color:#9327C3;border:1px solid #C697D8">${esc(tag)}</span>`).join(""):""}
+      ${deadlineBadge(t.deadline)}
+      ${t.subtasks.length?`<span class="sub-prog">☑ ${doneS}/${t.subtasks.length}</span>`:""}
+    </div>
+  </div>`;
+}
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/`/g,"&#96;");}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+let projDragId = null;
+
+function saveProjOrder(){ projects.forEach(p=>saveProject(p)); }
+
+function renderSidebar(){
+  const pn=document.getElementById("proj-nav");
+  const topProjs=projects.filter(p=>!p.archived&&!p.parentId);
+  let html="";
+
+  topProjs.forEach(p=>{
+    const isActive=currentView==="project_"+p.id;
+    const children=projects.filter(c=>!c.archived&&c.parentId===p.id);
+    html+=`<div class="proj-nav-row${isActive?" active":""}" data-pid="${p.id}" data-view="project_${p.id}" draggable="true">
+      <span class="proj-drag-handle">⠿</span>
+      <span class="proj-dot" style="background:${p.color}"></span>
+      <span class="proj-nav-name">${esc(p.name)}</span>
+      <span class="proj-actions">
+        <button class="proj-edit-btn" data-pid="${p.id}" title="Umbenennen">✎</button>
+        <button class="proj-sub-btn" data-pid="${p.id}" title="Unterprojekt">+</button>
+        <button class="proj-del-btn" data-pid="${p.id}" title="Löschen">×</button>
+      </span>
+    </div>`;
+    children.forEach(child=>{
+      const ca=currentView==="project_"+child.id;
+      html+=`<div class="proj-nav-row proj-child${ca?" active":""}" data-pid="${child.id}" data-view="project_${child.id}">
+        <span style="width:18px;flex-shrink:0;display:inline-block"></span>
+        <span style="width:5px;height:5px;border-radius:50%;background:${child.color};display:inline-block;flex-shrink:0;margin-right:2px"></span>
+        <span class="proj-nav-name" style="font-size:12px">${esc(child.name)}</span>
+        <span class="proj-actions">
+          <button class="proj-edit-btn" data-pid="${child.id}">✎</button>
+          <button class="proj-del-btn" data-pid="${child.id}">×</button>
+        </span>
+      </div>`;
+    });
+  });
+  pn.innerHTML=html;
+
+  // Navigate on click
+  pn.querySelectorAll(".proj-nav-row").forEach(row=>{
+    row.addEventListener("click",e=>{
+      if(e.target.closest(".proj-edit-btn")||e.target.closest(".proj-del-btn")||
+         e.target.closest(".proj-sub-btn")||e.target.closest(".proj-drag-handle")) return;
+      navigate(row.dataset.view);
+      if(typeof isMobile==="function"&&isMobile()) closeSidebar();
+    });
+  });
+
+  // Edit
+  pn.querySelectorAll(".proj-edit-btn").forEach(btn=>btn.addEventListener("click",e=>{
+    e.stopPropagation(); openEditProjModal(btn.dataset.pid);
+  }));
+
+  // Delete
+  pn.querySelectorAll(".proj-del-btn").forEach(btn=>btn.addEventListener("click",e=>{
+    e.stopPropagation(); deleteProject(btn.dataset.pid);
+  }));
+
+  // Add sub-project (inline input)
+  pn.querySelectorAll(".proj-sub-btn").forEach(btn=>btn.addEventListener("click",e=>{
+    e.stopPropagation();
+    const parentId=btn.dataset.pid;
+    const parent=projects.find(p=>p.id===parentId);
+    if(!parent) return;
+
+    // Toggle: if input already open, close it
+    const existing=document.getElementById("subproj-input-"+parentId);
+    if(existing){ existing.remove(); return; }
+
+    const row=btn.closest(".proj-nav-row");
+    const inputRow=document.createElement("div");
+    inputRow.id="subproj-input-"+parentId;
+    inputRow.style.cssText="display:flex;align-items:center;gap:5px;padding:5px 8px 5px 26px;";
+    inputRow.innerHTML=
+      `<input id="spn-${parentId}" placeholder="Name…" style="flex:1;background:rgba(251,250,246,0.06);border:1px solid rgba(251,250,246,0.2);border-radius:7px;padding:5px 8px;font-size:12px;outline:none;color:#fbfaf6;">` +
+      `<button id="sps-${parentId}" style="padding:4px 9px;background:transparent;color:#fbfaf6;border:1px solid #fbfaf6;border-radius:7px;font-size:12px;cursor:pointer;font-weight:600">✓</button>` +
+      `<button id="spc-${parentId}" style="padding:4px 7px;background:transparent;color:rgba(251,250,246,0.5);border:1px solid rgba(251,250,246,0.2);border-radius:7px;font-size:12px;cursor:pointer">✕</button>`;
+    row.insertAdjacentElement("afterend",inputRow);
+
+    const inp=document.getElementById("spn-"+parentId);
+    inp.focus();
+
+    function doSave(){
+      const name=inp.value.trim();
+      inputRow.remove();
+      if(!name) return;
+      const np={id:uid("p"),name,color:parent.color,archived:false,parentId};
+      projects.push(np);
+      saveProject(np);
+      renderSidebar();
+    }
+
+    document.getElementById("sps-"+parentId).addEventListener("click",doSave);
+    document.getElementById("spc-"+parentId).addEventListener("click",()=>inputRow.remove());
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){ e.preventDefault(); doSave(); }
+      if(e.key==="Escape") inputRow.remove();
+    });
+  }));
+
+  // Drag reorder (top-level only)
+  pn.querySelectorAll(".proj-nav-row[draggable='true']").forEach(row=>{
+    row.addEventListener("dragstart",e=>{
+      projDragId=row.dataset.pid;
+      row.classList.add("dragging-proj");
+      e.dataTransfer.effectAllowed="move";
+      e.stopPropagation();
+    });
+    row.addEventListener("dragend",()=>{
+      row.classList.remove("dragging-proj");
+      pn.querySelectorAll(".proj-nav-row").forEach(r=>r.classList.remove("drag-over-top","drag-over-bottom"));
+      projDragId=null;
+    });
+    row.addEventListener("dragover",e=>{
+      if(!projDragId||projDragId===row.dataset.pid) return;
+      e.preventDefault(); e.stopPropagation();
+      pn.querySelectorAll(".proj-nav-row").forEach(r=>r.classList.remove("drag-over-top","drag-over-bottom"));
+      const mid=row.getBoundingClientRect().top+row.getBoundingClientRect().height/2;
+      row.classList.add(e.clientY<mid?"drag-over-top":"drag-over-bottom");
+    });
+    row.addEventListener("dragleave",()=>row.classList.remove("drag-over-top","drag-over-bottom"));
+    row.addEventListener("drop",e=>{
+      e.preventDefault(); e.stopPropagation();
+      if(!projDragId||projDragId===row.dataset.pid) return;
+      const fi=projects.findIndex(p=>p.id===projDragId);
+      const ti=projects.findIndex(p=>p.id===row.dataset.pid);
+      if(fi<0||ti<0) return;
+      const after=e.clientY>=row.getBoundingClientRect().top+row.getBoundingClientRect().height/2;
+      const[moved]=projects.splice(fi,1);
+      const ni=projects.findIndex(p=>p.id===row.dataset.pid);
+      projects.splice(after?ni+1:ni,0,moved);
+      row.classList.remove("drag-over-top","drag-over-bottom");
+      saveProjOrder(); renderSidebar();
+    });
+  });
+}
+
+function renderDashboard(){
+  const h=new Date().getHours();
+  document.getElementById("dash-greeting").textContent="Guten "+(h<12?"Morgen":h<18?"Tag":"Abend");
+  const active=tasks.filter(t=>!t.isArchived&&t.status!=="done");
+  const done=tasks.filter(t=>!t.isArchived&&t.status==="done");
+  const overdue=active.filter(t=>isOverdue(t.deadline));
+  const tod=active.filter(t=>isToday(t.deadline));
+  document.getElementById("sn-active").textContent=active.length;
+  document.getElementById("sn-done").textContent=done.length;
+  document.getElementById("sn-overdue").textContent=overdue.length;
+  document.getElementById("sn-today").textContent=tod.length;
+
+  const grid=document.getElementById("dash-proj-grid");
+  grid.innerHTML=projects.filter(p=>p.archived!==true&&p.archived!=="true"&&p.archived!==1).map(p=>{
+    const pt=tasks.filter(t=>t.projectId===p.id&&!t.isArchived);
+    const pd=pt.filter(t=>t.status==="done").length;
+    const pct=pt.length?Math.round((pd/pt.length)*100):0;
+    return`<div class="proj-card" data-proj="${p.id}">
+      <div style="display:flex;align-items:center;gap:7px"><span class="proj-dot" style="background:${p.color}"></span><span class="proj-card-name">${esc(p.name)}</span></div>
+      <div class="proj-card-meta">${pt.length} Tasks · ${pd} erledigt</div>
+      ${pt.length?`<div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${p.color}"></div></div>`:""}
+    </div>`;
+  }).join("");
+  grid.querySelectorAll(".proj-card").forEach(c=>c.addEventListener("click",()=>navigate("project_"+c.dataset.proj)));
+}
+
+function renderToday(){
+  document.getElementById("today-date").textContent=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+  const overdue=tasks.filter(t=>!t.isArchived&&t.status!=="done"&&isOverdue(t.deadline));
+  const tod=tasks.filter(t=>!t.isArchived&&t.status!=="done"&&isToday(t.deadline));
+  const inProg=tasks.filter(t=>!t.isArchived&&t.status==="in_progress"&&!isToday(t.deadline)&&!isOverdue(t.deadline));
+  function sec(title,color,items){
+    return`<div class="today-section">
+      <div class="today-section-hd"><span class="proj-dot" style="background:${color}"></span><h3>${title}</h3><span style="font-size:12px;color:#9ca3af">${items.length}</span></div>
+      ${items.length?items.map(t=>taskCardHTML(t)).join(""):`<div class="empty-msg">Nichts hier</div>`}
+    </div>`;
+  }
+  document.getElementById("today-content").innerHTML=sec("Überfällig","#ef4444",overdue)+sec("Heute fällig","#f59e0b",tod)+sec("In Bearbeitung","#6366f1",inProg);
+  attachCardListeners(document.getElementById("today-content"));
+}
+
+function renderTomorrow(){
+  const tomorrow=new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  document.getElementById("tomorrow-date").textContent=tomorrow.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+  const items=tasks.filter(t=>!t.isArchived&&t.status!=="done"&&isTomorrow(t.deadline));
+  document.getElementById("tomorrow-content").innerHTML=items.length?items.map(t=>taskCardHTML(t)).join(""):`<div class="empty-msg">Morgen nichts fällig</div>`;
+  attachCardListeners(document.getElementById("tomorrow-content"));
+}
+
+function renderAll(){
+  const fr=document.getElementById("filter-row");
+  // keep or init filters
+  if(!fr._fp) fr._fp="all";
+  if(!fr._fs) fr._fs="all";
+  if(!fr._fc) fr._fc="all";
+  if(!fr._fpr) fr._fpr="all";
+  if(!fr._fl) fr._fl="all";
+  if(!fr._sort) fr._sort="deadline";
+
+  const sel=(id,val,opts)=>`<select id="${id}">${opts.map(([v,l])=>`<option value="${v}"${v===val?" selected":""}>${l}</option>`).join("")}</select>`;
+  fr.innerHTML=
+    sel("fp",fr._fp,[["all","Alle Projekte"],...projects.map(p=>[p.id,p.name])])+
+    sel("fs",fr._fs,[["all","Alle Status"],["planned","Zu Besprechen"],["in_progress","In Bearbeitung"],["done","Done"]])+
+    sel("fc",fr._fc,[["all","Alle Kategorien"],["call","call"],["meeting","meeting"],["whatsapp","whatsapp"],["email","email"],["travel","travel"],["errand","errand"],["payment","payment"],["strategy","strategy"],["writing","writing"],["admin","admin"],["follow_up","follow_up"],["personal","personal"]])+
+    sel("fpr",fr._fpr,[["all","Alle Prioritäten"],["high","High"],["medium","Medium"],["low","Low"]])+
+    sel("fl",fr._fl,[["all","Alle Leads"],["Tassilo","Tassilo"],["Marius","Marius"],["__none__","Ohne Lead"]])+
+    `<select id="fsort" style="margin-left:auto"><option value="deadline"${fr._sort==="deadline"?" selected":""}>Deadline</option><option value="createdAt"${fr._sort==="createdAt"?" selected":""}>Erstellt</option><option value="priority"${fr._sort==="priority"?" selected":""}>Priorität</option><option value="project"${fr._sort==="project"?" selected":""}>Projekt</option><option value="lead"${fr._sort==="lead"?" selected":""}>Lead</option></select>`;
+
+  const filterKeys={fp:"_fp",fs:"_fs",fc:"_fc",fpr:"_fpr",fl:"_fl",fsort:"_sort"};
+  Object.entries(filterKeys).forEach(([id,key])=>{
+    document.getElementById(id).addEventListener("change",e=>{
+      fr[key]=e.target.value;
+      renderAll();
+    });
+  });
+
+  let filtered=tasks.filter(t=>!t.isArchived)
+    .filter(t=>fr._fp==="all"||t.projectId===fr._fp)
+    .filter(t=>fr._fs==="all"||t.status===fr._fs)
+    .filter(t=>fr._fc==="all"||t.category===fr._fc)
+    .filter(t=>fr._fpr==="all"||t.priority===fr._fpr)
+    .filter(t=>fr._fl==="all"||(fr._fl==="__none__"?!t.assignee:t.assignee===fr._fl));
+
+  const PRIOS=["high","medium","low"];
+  filtered.sort((a,b)=>{
+    if(fr._sort==="deadline") return (a.deadline||Infinity)-(b.deadline||Infinity);
+    if(fr._sort==="createdAt") return b.createdAt-a.createdAt;
+    if(fr._sort==="priority") return PRIOS.indexOf(a.priority)-PRIOS.indexOf(b.priority);
+    if(fr._sort==="lead") return (a.assignee||"￿").localeCompare(b.assignee||"￿");
+    return a.projectId.localeCompare(b.projectId);
+  });
+
+  const tbl=document.getElementById("all-tasks-table");
+  if(!filtered.length){tbl.innerHTML=`<div style="padding:32px;text-align:center;color:#9ca3af">Keine Tasks</div>`;return;}
+  tbl.innerHTML=filtered.map(t=>{
+    const p=proj(t.projectId);
+    return`<div class="task-row" data-id="${t.id}">
+      <span class="prio-dot" style="background:${PRIO_COLORS[t.priority]};margin-top:0;flex-shrink:0"></span>
+      <span class="task-row-title${t.status==="done"?" done-title":""}">${esc(t.title)}</span>
+      <span class="proj-label" style="color:${p.color}">${esc(p.name)}</span>
+      ${t.assignee?`<span class="lead-tag"><span class="lead-dot" style="background:${LEAD_COLORS[t.assignee]||"#8C8C8C"}"></span>${esc(t.assignee)}</span>`:""}
+      <span style="font-size:11px;color:#9ca3af">${CAT_ICONS[t.category]||""}</span>
+      ${deadlineBadge(t.deadline)}
+      <span class="status-pill">${STATUS_LABELS[t.status]}</span>
+    </div>`;
+  }).join("");
+  tbl.querySelectorAll(".task-row").forEach(r=>r.addEventListener("click",()=>openTaskModal(r.dataset.id)));
+}
+
+function updateBulkBar(){
+  const bar=document.getElementById("bulk-bar");
+  const count=document.getElementById("bulk-count");
+  if(!bar)return;
+  bar.classList.toggle("visible", selectMode);
+  if(count) count.textContent=selectedTaskIds.size+" ausgewählt";
+}
+
+function enterSelectMode(){
+  selectMode=true;
+  selectedTaskIds.clear();
+  const btn=document.getElementById("select-mode-btn");
+  if(btn){btn.textContent="✓ Auswählen aktiv";btn.style.background="#eff6ff";btn.style.color="#3b82f6";}
+  updateBulkBar();
+  renderKanban();
+}
+
+function exitSelectMode(){
+  selectMode=false;
+  selectedTaskIds.clear();
+  const btn=document.getElementById("select-mode-btn");
+  if(btn){btn.textContent="Auswählen";btn.style.background="#fff";btn.style.color="#374151";}
+  updateBulkBar();
+  renderKanban();
+}
+
+function sortTasks(arr){
+  const PRIOS=["high","medium","low"];
+  if(kanbanSort==="deadline"){
+    return [...arr].sort((a,b)=>{
+      if(!a.deadline&&!b.deadline)return 0;
+      if(!a.deadline)return 1;
+      if(!b.deadline)return -1;
+      return a.deadline-b.deadline;
+    });
+  }
+  if(kanbanSort==="priority"){
+    return [...arr].sort((a,b)=>PRIOS.indexOf(a.priority)-PRIOS.indexOf(b.priority));
+  }
+  if(kanbanSort==="lead"){
+    return [...arr].sort((a,b)=>(a.assignee||"￿").localeCompare(b.assignee||"￿"));
+  }
+  return arr;
+}
+
+function renderKanban(){
+  if(!currentProjectId) return;
+  const p=projects.find(x=>x.id===currentProjectId);
+  if(!p) return;
+  const pt=tasks.filter(t=>t.projectId===currentProjectId);
+  document.getElementById("proj-board-dot").style.background=p.color;
+  document.getElementById("proj-board-title").textContent=p.name;
+  document.getElementById("proj-board-count").textContent=pt.filter(t=>!t.isArchived).length+" Tasks";
+
+  // Update sort button states
+  document.querySelectorAll(".sort-btn").forEach(b=>{
+    b.classList.toggle("active", b.dataset.sort===kanbanSort);
+  });
+
+  const board=document.getElementById("kanban-board");
+  board.innerHTML=["planned","in_progress","done"].map(status=>{
+    const colTasks=sortTasks(pt.filter(t=>t.status===status&&!t.isArchived));
+    return`<div class="kanban-col" data-status="${status}">
+      <div class="col-header">
+        <span class="col-dot" style="background:${STATUS_COLORS[status]}"></span>
+        <span class="col-title">${STATUS_LABELS[status]}</span>
+        <span class="col-count">${colTasks.length}</span>
+      </div>
+      <div class="col-cards" data-status="${status}">
+        ${colTasks.map(t=>taskCardHTML(t)).join("")}
+      </div>
+    </div>`;
+  }).join("");
+
+  // Select mode class on board
+  board.classList.toggle("select-mode", selectMode);
+
+  // Drag & drop + selection
+  board.querySelectorAll(".task-card").forEach(card=>{
+    card.addEventListener("dragstart",e=>{
+      if(selectMode){e.preventDefault();return;}
+      dragTaskId=card.dataset.id;e.dataTransfer.setData("text/plain",card.dataset.id);e.dataTransfer.effectAllowed="move";card.classList.add("dragging");
+    });
+    card.addEventListener("dragend",()=>{card.classList.remove("dragging");dragTaskId=null;});
+    card.addEventListener("click",e=>{
+      if(selectMode){
+        const cb=card.querySelector(".select-check");
+        if(e.target!==cb){cb.checked=!cb.checked;cb.dispatchEvent(new Event("change"));}
+        return;
+      }
+      openTaskModal(card.dataset.id);
+    });
+  });
+  board.querySelectorAll(".select-check").forEach(cb=>{
+    cb.addEventListener("change",e=>{
+      e.stopPropagation();
+      if(cb.checked) selectedTaskIds.add(cb.dataset.id);
+      else selectedTaskIds.delete(cb.dataset.id);
+      updateBulkBar();
+      cb.closest(".task-card").classList.toggle("selected", cb.checked);
+    });
+  });
+  board.querySelectorAll(".kanban-col").forEach(col=>{
+    col.addEventListener("dragover",e=>{e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect="move";col.classList.add("drag-over");});
+    col.addEventListener("dragleave",e=>{if(!col.contains(e.relatedTarget))col.classList.remove("drag-over");});
+    col.addEventListener("drop",e=>{
+      e.preventDefault();e.stopPropagation();col.classList.remove("drag-over");
+      const tid=dragTaskId||e.dataTransfer.getData("text/plain");
+      if(tid){updateTask(tid,{status:col.dataset.status});dragTaskId=null;renderKanban();}
+    });
+  });
+  // make inner cards not block drop on column
+  board.querySelectorAll(".task-card").forEach(card=>{
+    card.addEventListener("dragover",e=>{e.preventDefault();e.stopPropagation();});
+  });
+}
+
+function renderActivity(){
+  const el=document.getElementById("activity-list");
+  if(!activity.length){el.innerHTML=`<div style="color:#9ca3af;font-size:13px">Noch keine Aktivität</div>`;return;}
+  const ICONS={created:"✦",moved:"→",completed:"✓",deadline_changed:"📅"};
+  el.innerHTML=activity.map(a=>{
+    const t=tasks.find(x=>x.id===a.taskId);
+    return`<div class="act-row">
+      <span class="act-icon">${ICONS[a.action]||"·"}</span>
+      <span style="flex:1"><strong>${a.action}</strong>${t?" · "+esc(t.title):" · [gelöscht]"}${a.status?" → "+STATUS_LABELS[a.status]:""}</span>
+      <span style="font-size:11px;color:#9ca3af">${fmtTime(a.timestamp)}</span>
+    </div>`;
+  }).join("");
+}
+
+function renderArchive(){
+  const el=document.getElementById("archive-list");
+  const arch=tasks.filter(t=>t.isArchived);
+  if(!arch.length){el.innerHTML=`<div style="color:#9ca3af;font-size:13px">Keine archivierten Tasks</div>`;return;}
+  el.innerHTML=arch.map(t=>taskCardHTML(t)).join("");
+  attachCardListeners(el);
+}
+
+function attachCardListeners(container){
+  container.querySelectorAll(".task-card").forEach(c=>c.addEventListener("click",()=>openTaskModal(c.dataset.id)));
+}
+
+function renderView(){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+
+  let viewId=currentView;
+  if(currentView.startsWith("project_")){
+    viewId="project";
+    currentProjectId=currentView.replace("project_","");
+  }
+  const el=document.getElementById("view-"+viewId);
+  if(el) el.classList.add("active");
+
+  // highlight sidebar
+  document.querySelectorAll(".nav-btn[data-view='"+currentView+"']").forEach(b=>b.classList.add("active"));
+
+  if(viewId==="dashboard") renderDashboard();
+  if(viewId==="today") renderToday();
+  if(viewId==="tomorrow") renderTomorrow();
+  if(viewId==="all") renderAll();
+  if(viewId==="project") renderKanban();
+  if(viewId==="pipeline") renderPipeline();
+  if(viewId==="activity") renderActivity();
+  if(viewId==="archive") renderArchive();
+}
+
+function navigate(view){
+  currentView=view;
+  // sync mobile bottom-nav highlight
+  const mobMap={dashboard:"dashboard",today:"today",all:"all",pipeline:"pipeline"};
+  document.querySelectorAll(".mob-nav-btn").forEach(b=>{
+    const mob=b.dataset.mob;
+    const match=mobMap[mob]===view||(mob==="projects"&&view.startsWith("project_"));
+    b.classList.toggle("active",match);
+  });
+  renderSidebar();
+  renderView();
+}
+
+// ─── TASK MODAL ──────────────────────────────────────────────────────────────
+let formSubtasks=[];
+
+// ─── TAG UI ──────────────────────────────────────────────────────────────────
+let _currentTags = []; // tags selected for current task being edited
+let _currentTagCat = "";
+
+function updateSubcategoryOptions(cat, selected){
+  _currentTagCat = cat;
+  _currentTags = selected ? (Array.isArray(selected) ? selected : [selected].filter(Boolean)) : [];
+  renderTagUI();
+  const inp = document.getElementById("f-subcat-input");
+  if(inp) { inp.style.display="block"; inp.value=""; }
+  showTagSuggestions("");
+}
+
+function renderTagUI(){
+  const ui = document.getElementById("f-subcategory-ui");
+  if(!ui) return;
+  ui.innerHTML = _currentTags.map(t =>
+    `<span class="tag-chip">${esc(t)}<button type="button" class="tag-rm" data-tag="${esc(t)}">×</button></span>`
+  ).join("") + (_currentTags.length===0 ? `<span style="font-size:12px;color:#D9D9D9">Tags…</span>` : "");
+  ui.querySelectorAll(".tag-rm").forEach(b=>b.addEventListener("click",e=>{
+    e.stopPropagation();
+    removeTag(b.dataset.tag);
+  }));
+}
+
+function removeTag(tag){
+  _currentTags = _currentTags.filter(t => t !== tag);
+  renderTagUI();
+}
+
+function addTag(tag){
+  tag = tag.trim();
+  if(!tag || _currentTags.includes(tag)) return;
+  _currentTags.push(tag);
+  // Save to subcategoryMap for future use
+  if(!subcategoryMap[_currentTagCat]) subcategoryMap[_currentTagCat] = [];
+  if(!subcategoryMap[_currentTagCat].includes(tag)){
+    subcategoryMap[_currentTagCat].push(tag);
+    saveSubcategories();
+  }
+  renderTagUI();
+  const inp = document.getElementById("f-subcat-input");
+  if(inp) { inp.value = ""; showTagSuggestions(""); }
+}
+
+function showTagSuggestions(query){
+  const box = document.getElementById("f-subcat-suggestions");
+  if(!box) return;
+  const all = getSubcats(_currentTagCat);
+  const filtered = all.filter(s => s.toLowerCase().includes(query.toLowerCase()) && !_currentTags.includes(s));
+  const items = filtered.map(s =>
+    `<div class="subcat-suggestion" data-add-tag="${esc(s)}">${esc(s)}</div>`
+  ).join("");
+  const newItem = query && !all.includes(query) && !_currentTags.includes(query)
+    ? `<div class="subcat-suggestion new-tag" data-add-tag="${esc(query)}">+ &quot;${esc(query)}&quot; anlegen &amp; auswählen</div>`
+    : (query ? "" : `<div class="subcat-suggestion new-tag" data-focus-input="1">+ Neuen Tag tippen…</div>`);
+  box.innerHTML = items + newItem;
+  box.style.display = (filtered.length || newItem) ? "block" : "none";
+  box.querySelectorAll("[data-add-tag]").forEach(el=>el.addEventListener("click",()=>addTag(el.dataset.addTag)));
+  box.querySelectorAll("[data-focus-input]").forEach(el=>el.addEventListener("click",()=>{
+    const inp=document.getElementById("f-subcat-input"); if(inp) inp.focus();
+  }));
+}
+
+function openTaskModal(id){
+  editingTaskId=id||null;
+  const t=id?tasks.find(x=>x.id===id):null;
+  document.getElementById("task-modal-title").textContent=t?"Task bearbeiten":"Neuer Task";
+  document.getElementById("f-title").value=t?t.title:"";
+  document.getElementById("f-desc").value=t?t.description:"";
+  document.getElementById("f-notes").value=t?t.notes:"";
+  document.getElementById("f-status").value=t?t.status:"planned";
+  document.getElementById("f-priority").value=t?t.priority:"medium";
+  document.getElementById("f-category").value=t?t.category:"admin";
+  document.getElementById("f-deadline").value=t&&t.deadline?new Date(t.deadline).toISOString().split("T")[0]:"";
+  document.getElementById("f-assignee").value=t?(t.assignee||""):"";
+  updateSubcategoryOptions(t?t.category:"admin", t&&t.subcategory ? (Array.isArray(t.subcategory)?t.subcategory:t.subcategory.split(",").filter(Boolean)) : []);
+  formSubtasks=t?JSON.parse(JSON.stringify(t.subtasks)):[];
+
+  // project dropdown
+  const ps=document.getElementById("f-project");
+  ps.innerHTML=projects.filter(p=>p.archived!==true&&p.archived!=="true"&&p.archived!==1).map(p=>`<option value="${p.id}"${(t?t.projectId:currentProjectId||projects[0]?.id)===p.id?" selected":""}>${esc(p.name)}</option>`).join("");
+
+  document.getElementById("task-delete-btn").style.display=t?"inline-flex":"none";
+  document.getElementById("task-save-btn").textContent=t?"Speichern":"Erstellen";
+  renderSubtasks();
+  document.getElementById("task-modal").style.display="flex";
+  setTimeout(()=>document.getElementById("f-title").focus(),50);
+}
+
+function renderSubtasks(){
+  const el=document.getElementById("subtask-list");
+  el.innerHTML=formSubtasks.map((s,i)=>`
+    <div class="subtask-row">
+      <input type="checkbox" ${s.isDone?"checked":""} data-si="${i}">
+      <span class="subtask-title${s.isDone?" done":""}">${esc(s.title)}</span>
+      <button style="background:none;border:none;color:#d1d5db;font-size:16px;cursor:pointer" data-del="${i}">×</button>
+    </div>`).join("");
+  el.querySelectorAll("input[type=checkbox]").forEach(cb=>cb.addEventListener("change",e=>{formSubtasks[+e.target.dataset.si].isDone=e.target.checked;renderSubtasks();}));
+  el.querySelectorAll("button[data-del]").forEach(b=>b.addEventListener("click",e=>{formSubtasks.splice(+e.target.dataset.del,1);renderSubtasks();}));
+}
+
+function closeTaskModal(){
+  document.getElementById("task-modal").style.display="none";
+  editingTaskId=null;
+}
+
+const _el_task_modal_close=document.getElementById("task-modal-close"); if(_el_task_modal_close) _el_task_modal_close.addEventListener("click",closeTaskModal);
+const _el_task_modal=document.getElementById("task-modal"); if(_el_task_modal) _el_task_modal.addEventListener("click",e=>{if(e.target===e.currentTarget)closeTaskModal();});
+
+// f-subcategory-ui: clicking the chip area focuses the tag input
+const _el_f_subcat_ui=document.getElementById("f-subcategory-ui");
+if(_el_f_subcat_ui) _el_f_subcat_ui.addEventListener("click",e=>{
+  if(e.target.closest(".tag-rm")) return;
+  const inp=document.getElementById("f-subcat-input");
+  if(inp) inp.focus();
+});
+
+const _el_add_subtask_btn=document.getElementById("add-subtask-btn"); if(_el_add_subtask_btn) _el_add_subtask_btn.addEventListener("click",()=>{
+  const inp=document.getElementById("new-subtask-input");
+  if(!inp.value.trim())return;
+  formSubtasks.push({id:uid("s"),title:inp.value.trim(),isDone:false});
+  inp.value=""; renderSubtasks();
+});
+const _el_new_subtask_input=document.getElementById("new-subtask-input"); if(_el_new_subtask_input) _el_new_subtask_input.addEventListener("keydown",e=>{if(e.key==="Enter"){document.getElementById("add-subtask-btn").click();}});
+
+const _el_task_save_btn=document.getElementById("task-save-btn"); if(_el_task_save_btn) _el_task_save_btn.addEventListener("click",()=>{
+  const title=document.getElementById("f-title").value.trim();
+  if(!title)return;
+  const dl=document.getElementById("f-deadline").value;
+  const data={
+    title,description:document.getElementById("f-desc").value,
+    projectId:document.getElementById("f-project").value,
+    status:document.getElementById("f-status").value,
+    category:document.getElementById("f-category").value,
+    subcategory:_currentTags.join(","),
+    priority:document.getElementById("f-priority").value,
+    assignee:document.getElementById("f-assignee").value,
+    deadline:dl?new Date(dl).getTime():null,
+    notes:document.getElementById("f-notes").value,
+    subtasks:formSubtasks,isArchived:false
+  };
+  let newTask;
+  if(editingTaskId){ updateTask(editingTaskId,data); newTask={id:editingTaskId}; }
+  else { newTask=addTask(data); }
+  // If task was created from a pipeline card, link it back
+  const pipeCardId=document.getElementById("task-modal").dataset.pipeCardId;
+  const pipeColId=document.getElementById("task-modal").dataset.pipeColId;
+  if(pipeCardId&&pipeColId&&newTask){
+    const pipe=getPipeline();
+    if(pipe){
+      const col=pipe.cols.find(c=>c.id===pipeColId);
+      if(col){
+        const card=col.cards.find(c=>c.id===pipeCardId);
+        if(card){ card.taskId=newTask.id; savePipelines(); }
+      }
+    }
+    document.getElementById("task-modal").dataset.pipeCardId="";
+    document.getElementById("task-modal").dataset.pipeColId="";
+  }
+  closeTaskModal();
+  renderSidebar();renderView();
+});
+
+const _el_task_delete_btn=document.getElementById("task-delete-btn"); if(_el_task_delete_btn) _el_task_delete_btn.addEventListener("click",()=>{
+  if(editingTaskId){deleteTask(editingTaskId);closeTaskModal();renderSidebar();renderView();}
+});
+
+// ─── PROJECT MODAL ───────────────────────────────────────────────────────────
+const PROJ_COLORS=["#9327C3","#8C1F58","#EF6C1F","#F49977","#FFD64E","#5ED2C3","#8AD3F4","#C697D8"];
+function renderColorPicker(){
+  document.getElementById("color-picker").innerHTML=PROJ_COLORS.map(c=>`<span class="color-swatch${c===selectedProjColor?" selected":""}" style="background:${c}" data-c="${c}"></span>`).join("");
+  document.querySelectorAll(".color-swatch").forEach(s=>s.addEventListener("click",e=>{selectedProjColor=e.target.dataset.c;renderColorPicker();}));
+}
+
+const _el_add_proj_btn=document.getElementById("add-proj-btn"); if(_el_add_proj_btn) _el_add_proj_btn.addEventListener("click",()=>{
+  editingProjId=null;
+  selectedProjColor="#6366f1";renderColorPicker();
+  document.getElementById("proj-name-input").value="";
+  document.getElementById("proj-modal-title").textContent="Neues Projekt";
+  document.getElementById("proj-save-btn").textContent="Erstellen";
+  document.getElementById("proj-modal").style.display="flex";
+  setTimeout(()=>document.getElementById("proj-name-input").focus(),50);
+});
+const _el_proj_modal_close=document.getElementById("proj-modal-close"); if(_el_proj_modal_close) _el_proj_modal_close.addEventListener("click",()=>document.getElementById("proj-modal").style.display="none");
+const _el_proj_modal=document.getElementById("proj-modal"); if(_el_proj_modal) _el_proj_modal.addEventListener("click",e=>{if(e.target===e.currentTarget)document.getElementById("proj-modal").style.display="none";});
+const _el_proj_save_btn=document.getElementById("proj-save-btn"); if(_el_proj_save_btn) _el_proj_save_btn.addEventListener("click",()=>{
+  const name=document.getElementById("proj-name-input").value.trim();
+  if(!name)return;
+  if(editingProjId){
+    const p=projects.find(x=>x.id===editingProjId);
+    if(p){p.name=name;p.color=selectedProjColor;saveProject(p);}
+    editingProjId=null;
+  } else {
+    const np={id:uid("p"),name,color:selectedProjColor,archived:false};
+    projects.push(np);
+    saveProject(np);
+  }
+  renderSidebar();renderView();
+  document.getElementById("proj-modal").style.display="none";
+  document.getElementById("proj-modal-title").textContent="Neues Projekt";
+  document.getElementById("proj-save-btn").textContent="Erstellen";
+});
+
+// ─── IMPORT MODAL ────────────────────────────────────────────────────────────
+function guessPrj(t){
+  const l=t.toLowerCase();
+  if(/talque|slidegpt|tati|cosmo/.test(l))return"talque";
+  if(/tishman|invest/.test(l))return"tishman";
+  if(/tav/.test(l))return"tav";
+  if(/auto|gym|mai|roller|geschenk|steuer|sabine|antico/.test(l))return"personal";
+  if(/wohnung|bad|balkon|pflanz|kühl|treppe|wand|schlauch|müll|holz|erde|kleiderschrank|handtuch/.test(l))return"private";
+  return"inbox";
+}
+
+function renderImportList(){
+  const active=projects.filter(p=>p.archived!==true&&p.archived!=="true"&&p.archived!==1);
+  const sel=importParsed.filter(t=>t.checked).length;
+  document.getElementById("import-count-label").textContent=importParsed.length+" Tasks erkannt · "+sel+" ausgewählt";
+
+  const list=document.getElementById("import-task-list");
+  list.innerHTML=importParsed.map((t,i)=>`
+    <div class="import-row${t.checked?"":" unchecked"}" data-i="${i}">
+      <div class="import-row-top">
+        <input type="checkbox" ${t.checked?"checked":""} data-ci="${i}" style="flex-shrink:0;cursor:pointer;width:15px;height:15px;accent-color:#6366f1">
+        <input class="import-title-input" value="${esc(t.title)}" data-ti="${i}" placeholder="Task-Titel...">
+      </div>
+      <div class="import-row-bottom">
+        <div class="import-field">
+          <span class="import-field-label">Projekt</span>
+          <select class="import-sel" data-pi="${i}">
+            ${active.map(p=>`<option value="${p.id}"${p.id===t.projectId?" selected":""}>${esc(p.name)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="import-field">
+          <span class="import-field-label">Status</span>
+          <select class="import-sel" data-si="${i}">
+            <option value="planned"${t.status==="planned"?" selected":""}>Zu Besprechen</option>
+            <option value="in_progress"${t.status==="in_progress"?" selected":""}>In Bearbeitung</option>
+            <option value="done"${t.status==="done"?" selected":""}>Done</option>
+          </select>
+        </div>
+        <div class="import-field">
+          <span class="import-field-label">Kategorie</span>
+          <select class="import-sel" data-ki="${i}">
+            <option value="call"${t.category==="call"?" selected":""}>📞 call</option>
+            <option value="meeting"${t.category==="meeting"?" selected":""}>🗓 meeting</option>
+            <option value="whatsapp"${t.category==="whatsapp"?" selected":""}>💬 whatsapp</option>
+            <option value="email"${t.category==="email"?" selected":""}>✉️ email</option>
+            <option value="travel"${t.category==="travel"?" selected":""}>✈️ travel</option>
+            <option value="errand"${t.category==="errand"?" selected":""}>🛒 errand</option>
+            <option value="payment"${t.category==="payment"?" selected":""}>💳 payment</option>
+            <option value="strategy"${t.category==="strategy"?" selected":""}>♟️ strategy</option>
+            <option value="writing"${t.category==="writing"?" selected":""}>✍️ writing</option>
+            <option value="admin"${t.category==="admin"?" selected":""}>📋 admin</option>
+            <option value="follow_up"${t.category==="follow_up"?" selected":""}>🔁 follow_up</option>
+            <option value="personal"${t.category==="personal"?" selected":""}>👤 personal</option>
+          </select>
+        </div>
+        <div class="import-field">
+          <span class="import-field-label">Priorität</span>
+          <select class="import-sel" data-pri="${i}">
+            <option value="high"${t.priority==="high"?" selected":""}>🔴 High</option>
+            <option value="medium"${t.priority==="medium"?" selected":""}>🟡 Medium</option>
+            <option value="low"${t.priority==="low"?" selected":""}>⚪ Low</option>
+          </select>
+        </div>
+        <div class="import-field">
+          <span class="import-field-label">Deadline</span>
+          <input type="date" class="import-sel" data-di="${i}" value="${t.deadline?new Date(t.deadline).toISOString().split("T")[0]:""}">
+        </div>
+      </div>
+    </div>`).join("");
+
+  list.querySelectorAll("[data-ci]").forEach(cb=>cb.addEventListener("change",e=>{
+    importParsed[+e.target.dataset.ci].checked=e.target.checked;
+    e.target.closest(".import-row").classList.toggle("unchecked",!e.target.checked);
+    document.getElementById("import-count-label").textContent=importParsed.length+" Tasks erkannt · "+importParsed.filter(t=>t.checked).length+" ausgewählt";
+  }));
+  list.querySelectorAll("[data-ti]").forEach(inp=>inp.addEventListener("input",e=>{importParsed[+e.target.dataset.ti].title=e.target.value;}));
+  list.querySelectorAll("[data-pi]").forEach(sel=>sel.addEventListener("change",e=>{importParsed[+e.target.dataset.pi].projectId=e.target.value;}));
+  list.querySelectorAll("[data-si]").forEach(sel=>sel.addEventListener("change",e=>{importParsed[+e.target.dataset.si].status=e.target.value;}));
+  list.querySelectorAll("[data-ki]").forEach(sel=>sel.addEventListener("change",e=>{importParsed[+e.target.dataset.ki].category=e.target.value;}));
+  list.querySelectorAll("[data-pri]").forEach(sel=>sel.addEventListener("change",e=>{importParsed[+e.target.dataset.pri].priority=e.target.value;}));
+  list.querySelectorAll("[data-di]").forEach(inp=>inp.addEventListener("change",e=>{
+    importParsed[+e.target.dataset.di].deadline=e.target.value?new Date(e.target.value).getTime():null;
+  }));
+}
+
+const _el_import_btn=document.getElementById("import-btn"); if(_el_import_btn) _el_import_btn.addEventListener("click",()=>{
+  document.getElementById("import-step1").style.display="block";
+  document.getElementById("import-step2").style.display="none";
+  document.getElementById("import-modal").style.display="flex";
+  setTimeout(()=>document.getElementById("import-raw").focus(),50);
+});
+const _el_import_modal_close=document.getElementById("import-modal-close"); if(_el_import_modal_close) _el_import_modal_close.addEventListener("click",()=>document.getElementById("import-modal").style.display="none");
+const _el_import_modal=document.getElementById("import-modal"); if(_el_import_modal) _el_import_modal.addEventListener("click",e=>{if(e.target===e.currentTarget)document.getElementById("import-modal").style.display="none";});
+
+const _el_import_parse_btn=document.getElementById("import-parse-btn"); if(_el_import_parse_btn) _el_import_parse_btn.addEventListener("click",()=>{
+  const raw=document.getElementById("import-raw").value;
+  const lines=raw.split("\n").map(l=>l.replace(/^[\s\-\*\•\–\—\d\.]+/,"").trim()).filter(l=>l.length>1);
+  if(!lines.length){document.getElementById("import-hint").textContent="Keine Tasks gefunden.";return;}
+  importParsed=lines.map((title,i)=>({id:"imp"+i,title,projectId:guessPrj(title),status:"planned",category:"admin",priority:"medium",deadline:null,checked:true}));
+  document.getElementById("import-step1").style.display="none";
+  document.getElementById("import-step2").style.display="block";
+  renderImportList();
+});
+
+const _el_import_back_btn=document.getElementById("import-back-btn"); if(_el_import_back_btn) _el_import_back_btn.addEventListener("click",()=>{
+  document.getElementById("import-step1").style.display="block";
+  document.getElementById("import-step2").style.display="none";
+});
+const _el_import_all_btn=document.getElementById("import-all-btn"); if(_el_import_all_btn) _el_import_all_btn.addEventListener("click",()=>{importParsed.forEach(t=>t.checked=true);renderImportList();});
+const _el_import_none_btn=document.getElementById("import-none-btn"); if(_el_import_none_btn) _el_import_none_btn.addEventListener("click",()=>{importParsed.forEach(t=>t.checked=false);renderImportList();});
+const _el_import_do_btn=document.getElementById("import-do-btn"); if(_el_import_do_btn) _el_import_do_btn.addEventListener("click", async ()=>{
+  const sel=importParsed.filter(t=>t.checked&&t.title.trim());
+  if(!sel.length) return;
+
+  // Disable button during save
+  _el_import_do_btn.disabled=true;
+  _el_import_do_btn.textContent="Speichern…";
+
+  // Save sequentially with small delay to avoid ID collisions and rate limits
+  for(let i=0;i<sel.length;i++){
+    const t=sel[i];
+    addTask({
+      title:t.title,description:"",
+      projectId:t.projectId,status:t.status||"planned",
+      category:t.category||"admin",priority:t.priority||"medium",
+      deadline:t.deadline||null,subtasks:[],notes:""
+    });
+    // Small pause every 5 tasks to avoid overwhelming Supabase
+    if(i>0 && i%5===0) await new Promise(r=>setTimeout(r,200));
+  }
+
+  // Wait for last DB writes to complete
+  await new Promise(r=>setTimeout(r,300));
+
+  document.getElementById("import-modal").style.display="none";
+  importParsed=[];
+  renderSidebar();renderView();
+});
+
+// ─── PROJECT EDIT/DELETE ─────────────────────────────────────────────────────
+function deleteProject(id){
+  const p=projects.find(x=>x.id===id);
+  if(!p)return;
+  // Also find child projects
+  const children=projects.filter(c=>c.parentId===id);
+  const allIds=[id,...children.map(c=>c.id)];
+  const taskCount=tasks.filter(t=>allIds.includes(t.projectId)&&!t.isArchived).length;
+  const msg=taskCount>0
+    ?`Projekt "${p.name}" löschen? ${taskCount} Tasks werden in die Inbox verschoben.`
+    :`Projekt "${p.name}"${children.length?` und ${children.length} Unterprojekte`:""} löschen?`;
+  if(!confirm(msg))return;
+  // Move tasks to inbox
+  tasks.forEach(t=>{
+    if(allIds.includes(t.projectId)){t.projectId="inbox";saveTask(t);}
+  });
+  // Delete all projects (children first, then parent)
+  allIds.forEach(pid=>{
+    projects=projects.filter(x=>x.id!==pid);
+    deleteProjectDB(pid);
+  });
+  localStorage.setItem("cw_projects",JSON.stringify(projects));
+  if(allIds.includes(currentView.replace("project_",""))) currentView="dashboard";
+  renderSidebar();renderView();
+}
+
+let editingProjId=null;
+function openEditProjModal(id){
+  const p=projects.find(x=>x.id===id);
+  if(!p)return;
+  editingProjId=id;
+  selectedProjColor=p.color;
+  document.getElementById("proj-modal-title").textContent="Projekt bearbeiten";
+  document.getElementById("proj-name-input").value=p.name;
+  document.getElementById("proj-save-btn").textContent="Speichern";
+  renderColorPicker();
+  document.getElementById("proj-modal").style.display="flex";
+  setTimeout(()=>document.getElementById("proj-name-input").focus(),50);
+}
+
+// ─── NAV WIRING ──────────────────────────────────────────────────────────────
+document.querySelectorAll(".nav-btn[data-view]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
+const _el_stat_overdue=document.getElementById("stat-overdue"); if(_el_stat_overdue) _el_stat_overdue.addEventListener("click",()=>navigate("today"));
+const _el_stat_today=document.getElementById("stat-today"); if(_el_stat_today) _el_stat_today.addEventListener("click",()=>navigate("today"));
+document.addEventListener("click",e=>{
+  if(e.target.id==="new-task-btn") openTaskModal(null);
+});
+
+document.addEventListener("click",e=>{
+  const btn=e.target.closest(".sort-btn");
+  if(!btn)return;
+  kanbanSort=btn.dataset.sort;
+  renderKanban();
+});
+
+// FAB opens new task
+const _fab=document.getElementById("mob-fab"); if(_fab) _fab.addEventListener("click",()=>openTaskModal(null));
+
+document.addEventListener("click",e=>{
+  if(e.target.id==="select-mode-btn"){
+    if(selectMode) exitSelectMode();
+    else enterSelectMode();
+  }
+});
+
+document.addEventListener("click",e=>{
+  if(e.target.id==="bulk-cancel-btn") exitSelectMode();
+  if(e.target.id==="bulk-select-all"){
+    if(!currentProjectId)return;
+    const pt=tasks.filter(t=>t.projectId===currentProjectId&&!t.isArchived);
+    pt.forEach(t=>selectedTaskIds.add(t.id));
+    updateBulkBar();renderKanban();
+  }
+  if(e.target.id==="bulk-delete-btn"){
+    if(!selectedTaskIds.size)return;
+    const n=selectedTaskIds.size;
+    if(!confirm(`${n} Task${n>1?"s":""} wirklich löschen?`))return;
+    selectedTaskIds.forEach(id=>{ tasks=tasks.filter(t=>t.id!==id); });
+    selectedTaskIds.forEach(id=>deleteTaskDB(id));
+    exitSelectMode();renderSidebar();renderView();
+  }
+});
+
+// ─── SUBCATEGORY MANAGER ──────────────────────────────────────────────────────
+let _subcatCurrentCat = "";
+
+function openSubcatManager(cat){
+  _subcatCurrentCat=cat;
+  document.getElementById("subcat-modal-title").textContent="Subkategorien · "+cat;
+  document.getElementById("subcat-modal-cat").textContent="Subkategorien für Kategorie: "+cat;
+  renderSubcatList();
+  document.getElementById("subcat-modal").style.display="flex";
+  setTimeout(()=>document.getElementById("subcat-new-input").focus(),50);
+}
+
+function renderSubcatList(){
+  const subs=getSubcats(_subcatCurrentCat);
+  const el=document.getElementById("subcat-list");
+  if(!el) return;
+  if(!subs.length){
+    el.innerHTML='<p style="font-size:13px;color:#D9D9D9;padding:8px 0">Noch keine Subkategorien</p>';
+    return;
+  }
+  el.innerHTML=subs.map((s,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #F0F0F0;border-radius:10px;margin-bottom:6px;background:#FAFAFA">
+      <span style="flex:1;font-size:13px;font-weight:500">${esc(s)}</span>
+      <button class="sc-rename" data-i="${i}" style="background:none;border:none;cursor:pointer;color:#8C8C8C;font-size:13px;padding:2px 6px;border-radius:6px">✎</button>
+      <button class="sc-del" data-i="${i}" style="background:none;border:none;cursor:pointer;color:#EF6C1F;font-size:13px;padding:2px 6px;border-radius:6px">×</button>
+    </div>`).join("");
+  el.querySelectorAll(".sc-rename").forEach(b=>b.addEventListener("click",()=>renameSubcat(+b.dataset.i)));
+  el.querySelectorAll(".sc-del").forEach(b=>b.addEventListener("click",()=>deleteSubcat(+b.dataset.i)));
+}
+
+function deleteSubcat(idx){
+  if(!subcategoryMap[_subcatCurrentCat]) return;
+  subcategoryMap[_subcatCurrentCat].splice(idx,1);
+  saveSubcategories();
+  renderSubcatList();
+  updateSubcategoryOptions(_subcatCurrentCat,"");
+}
+
+function renameSubcat(idx){
+  const subs=subcategoryMap[_subcatCurrentCat];
+  if(!subs) return;
+  const newName=prompt("Umbenennen:",subs[idx]);
+  if(!newName||!newName.trim()) return;
+  subs[idx]=newName.trim();
+  saveSubcategories();
+  renderSubcatList();
+  updateSubcategoryOptions(_subcatCurrentCat,"");
+}
+
+// ─── PIPELINE ────────────────────────────────────────────────────────────────
+let pipelines = [];
+let currentPipelineId = null;
+let pipeCardDragId = null;
+let pipeColDragId = null;
+let editingPipeCardId = null;
+
+const DEFAULT_PIPELINES = [
+  {id:"pipe1",name:"Sales Pipeline",cols:[
+    {id:"c1",title:"Lead",cards:[]},
+    {id:"c2",title:"Kontaktiert",cards:[]},
+    {id:"c3",title:"Qualifiziert",cards:[]},
+    {id:"c4",title:"Angebot",cards:[]},
+    {id:"c5",title:"Gewonnen",cards:[]}
+  ]}
+];
+
+async function savePipelines(){
+  const data=JSON.stringify(pipelines);
+  localStorage.setItem("cw_pipelines",data);
+  // Store in tasks table as a special meta-task
+  try{
+    const r=await db("POST","tasks",{
+      id:"__pipeline_data__",
+      title:"__pipeline_data__",
+      description:"",
+      project_id:"inbox",
+      status:"planned",
+      category:"admin",
+      priority:"low",
+      deadline:null,
+      notes:data,
+      subtasks:[],
+      is_archived:false,
+      created_at:1,
+      updated_at:Date.now()
+    });
+    console.log("✅ Pipelines saved to Supabase tasks table", r&&r.status);
+  }catch(e){ console.error("Pipeline save error:",e); }
+}
+async function loadPipelines(){
+  try{
+    const rows=await db("GET","tasks","","?id=eq.__pipeline_data__&select=notes");
+    console.log("Pipeline data from DB:", rows);
+    if(rows&&rows.length>0&&rows[0].notes&&rows[0].notes.startsWith("[")){
+      const dbPipes=JSON.parse(rows[0].notes);
+      if(dbPipes&&dbPipes.length>0){
+        pipelines=dbPipes;
+        localStorage.setItem("cw_pipelines",rows[0].notes);
+        console.log("✅ Pipelines loaded from Supabase:", pipelines.length);
+        currentPipelineId=pipelines[0].id;
+        return;
+      }
+    }
+    console.warn("No pipeline data in DB, trying localStorage");
+  }catch(e){ console.error("Pipelines load error:", e); }
+  const local=localStorage.getItem("cw_pipelines");
+  if(local){ try{ pipelines=JSON.parse(local); console.log("Pipelines from localStorage:", pipelines.length); }catch(e){ pipelines=DEFAULT_PIPELINES; } }
+  else { pipelines=DEFAULT_PIPELINES; }
+  if(!pipelines||!pipelines.length) pipelines=DEFAULT_PIPELINES;
+  currentPipelineId=pipelines[0]?.id||null;
+}
+
+function getPipeline(id){ return pipelines.find(p=>p.id===(id||currentPipelineId)); }
+
+function renderPipelineSelect(){
+  const sel=document.getElementById("pipeline-select");
+  if(!sel) return;
+  sel.innerHTML=pipelines.map(p=>`<option value="${p.id}"${p.id===currentPipelineId?" selected":""}>${esc(p.name)}</option>`).join("");
+}
+
+function renderPipeline(){
+  renderPipelineSelect();
+  const pipe=getPipeline(currentPipelineId);
+  const board=document.getElementById("pipeline-board");
+  if(!board) return;
+  if(!pipe||!pipe.cols){board.innerHTML="<p style='color:#8C8C8C;font-size:13px'>Keine Pipeline ausgewählt</p>";return;}
+
+  board.innerHTML=pipe.cols.map(col=>`
+    <div class="pipe-col" data-col="${col.id}">
+      <div class="pipe-col-header">
+        <span class="pipe-col-drag" style="cursor:grab;color:#D9D9D9">⠿</span>
+        <input class="pipe-col-title" value="${esc(col.title)}" data-col="${col.id}" maxlength="30">
+        <span class="pipe-col-count">${col.cards.length}</span>
+        <button class="pipe-col-del" data-col="${col.id}">×</button>
+      </div>
+      <div class="pipe-col-cards" data-col="${col.id}">
+        ${col.cards.map(card=>pipeCardHTML(card,col.id)).join("")}
+      </div>
+      <button class="pipe-add-card" data-col="${col.id}">+ Karte hinzufügen</button>
+    </div>`).join("")+`<button class="add-col-btn" id="pipe-add-col-btn-inner">+</button>`;
+
+  // Wire draggable cards
+  board.querySelectorAll(".pipe-card").forEach(card=>{
+    card.setAttribute("draggable","true");
+    card.addEventListener("dragstart",e=>{
+      pipeCardDragId=card.dataset.ids;
+      e.dataTransfer.effectAllowed="move";
+      card.classList.add("dragging");
+      e.stopPropagation();
+    });
+    card.addEventListener("dragend",()=>card.classList.remove("dragging"));
+    card.addEventListener("dragover",e=>{e.preventDefault();e.stopPropagation();});
+  });
+
+  // Wire draggable columns
+  board.querySelectorAll(".pipe-col").forEach(col=>{
+    col.setAttribute("draggable","true");
+    col.addEventListener("dragstart",e=>{
+      if(pipeCardDragId) return;
+      pipeColDragId=col.dataset.col;
+      e.dataTransfer.effectAllowed="move";
+      col.style.opacity="0.5";
+    });
+    col.addEventListener("dragend",()=>{col.style.opacity="1";pipeColDragId=null;});
+    col.addEventListener("dragover",e=>{
+      e.preventDefault();
+      if(pipeCardDragId||pipeColDragId) col.classList.add("drag-over-col");
+    });
+    col.addEventListener("dragleave",e=>{
+      if(!col.contains(e.relatedTarget)) col.classList.remove("drag-over-col");
+    });
+    col.addEventListener("drop",e=>{
+      e.preventDefault();
+      col.classList.remove("drag-over-col");
+      const pipe=getPipeline();
+      if(!pipe) return;
+      if(pipeCardDragId){
+        const [fromColId,cardId]=pipeCardDragId.split("|");
+        const toColId=col.dataset.col;
+        if(fromColId===toColId){pipeCardDragId=null;return;}
+        const fromCol=pipe.cols.find(c=>c.id===fromColId);
+        const toCol=pipe.cols.find(c=>c.id===toColId);
+        if(!fromCol||!toCol){pipeCardDragId=null;return;}
+        const idx=fromCol.cards.findIndex(c=>c.id===cardId);
+        if(idx<0){pipeCardDragId=null;return;}
+        const[moved]=fromCol.cards.splice(idx,1);
+        toCol.cards.push(moved);
+        pipeCardDragId=null;
+        savePipelines();renderPipeline();
+      } else if(pipeColDragId&&pipeColDragId!==col.dataset.col){
+        const fi=pipe.cols.findIndex(c=>c.id===pipeColDragId);
+        const ti=pipe.cols.findIndex(c=>c.id===col.dataset.col);
+        if(fi<0||ti<0) return;
+        const[m]=pipe.cols.splice(fi,1);
+        pipe.cols.splice(ti,0,m);
+        pipeColDragId=null;
+        savePipelines();renderPipeline();
+      }
+    });
+  });
+
+  // Single click handler on board (no accumulation since board innerHTML is reset)
+  board.onclick=function(e){
+    // Card click
+    const card=e.target.closest(".pipe-card");
+    if(card&&!e.target.closest(".pipe-col-del")&&!e.target.closest(".pipe-add-card")&&!e.target.classList.contains("pipe-col-title")){
+      const[colId,cardId]=card.dataset.ids.split("|");
+      openPipeCardModal(cardId,colId);
+      return;
+    }
+    // Add card
+    const addCard=e.target.closest(".pipe-add-card");
+    if(addCard){ openPipeCardModal(null,addCard.dataset.col); return; }
+    // Add column (inner button inside board innerHTML)
+    if(e.target.id==="pipe-add-col-btn-inner"){
+      const pipe=getPipeline();
+      if(!pipe) return;
+      pipe.cols.push({id:uid("c"),title:"Neue Phase",cards:[]});
+      savePipelines();renderPipeline();
+      return;
+    }
+    // Delete column
+    const colDel=e.target.closest(".pipe-col-del");
+    if(colDel){
+      e.stopPropagation();
+      const pipe=getPipeline();
+      if(!pipe) return;
+      const col=pipe.cols.find(c=>c.id===colDel.dataset.col);
+      if(!col) return;
+      if(col.cards.length>0&&!confirm(`Spalte "${col.title}" mit ${col.cards.length} Karte(n) löschen?`)) return;
+      pipe.cols=pipe.cols.filter(c=>c.id!==colDel.dataset.col);
+      savePipelines();renderPipeline();
+      return;
+    }
+  };
+
+  // Column title change
+  board.onchange=function(e){
+    if(e.target.classList.contains("pipe-col-title")){
+      const pipe=getPipeline();
+      if(!pipe) return;
+      const col=pipe.cols.find(c=>c.id===e.target.dataset.col);
+      if(col){col.title=e.target.value.trim()||col.title;savePipelines();}
+    }
+  };
+}
+
+
+function pipeCardHTML(card,colId){
+  if(!card) return "";
+  const prio=PRIO_COLORS[card.priority]||"#8C8C8C";
+  const name=[card.firstname,card.lastname].filter(Boolean).join(" ");
+  const linkedTask=card.taskId?tasks.find(t=>t.id===card.taskId):null;
+  return`<div class="pipe-card" data-ids="${colId||card.colId||""}|${card.id}">
+    <div class="pipe-card-title">${esc(card.title)}</div>
+    <div class="pipe-card-meta">
+      <span class="pipe-card-prio" style="background:${prio}"></span>
+      ${name?`<span class="pipe-card-name">${esc(name)}</span>`:""}
+      ${linkedTask?`<span class="deadline-badge" style="background:#F0F0F0;color:#8C8C8C">📋 ${esc(linkedTask.title.substring(0,20))}</span>`:""}
+    </div>
+  </div>`;
+}
+
+function openPipeCardModal(cardId,colId){
+  const pipe=getPipeline();
+  if(!pipe) return;
+  let card=null;
+  let col=pipe.cols.find(c=>c.id===colId);
+  if(cardId&&col) card=col.cards.find(c=>c.id===cardId);
+  editingPipeCardId=cardId||null;
+
+  document.getElementById("pipe-card-modal-title").textContent=card?"Karte bearbeiten":"Neue Karte";
+  document.getElementById("pc-title").value=card?card.title:"";
+  document.getElementById("pc-firstname").value=card?card.firstname||"":"";
+  document.getElementById("pc-lastname").value=card?card.lastname||"":"";
+  document.getElementById("pc-url").value=card?card.url||"":"";
+  document.getElementById("pc-linkedin").value=card?card.linkedin||"":"";
+  document.getElementById("pc-priority").value=card?card.priority||"medium":"medium";
+  document.getElementById("pc-notes").value=card?card.notes||"":"";
+  document.getElementById("pc-comment").value=card?card.comment||"":"";
+
+  // Populate linked task dropdown
+  const taskSel=document.getElementById("pc-task");
+  taskSel.innerHTML='<option value="">— keine Aufgabe —</option>'+
+    tasks.filter(t=>!t.isArchived).map(t=>`<option value="${t.id}"${card&&card.taskId===t.id?" selected":""}>${esc(t.title.substring(0,40))}</option>`).join("");
+
+  const delBtn=document.getElementById("pc-delete-btn");
+  if(delBtn) delBtn.style.display=card?"inline-flex":"none";
+  const createTaskBtn=document.getElementById("pc-create-task-btn");
+  if(createTaskBtn) createTaskBtn.style.display=card?"inline-flex":"none";
+
+  // Store colId for save
+  document.getElementById("pipe-card-modal").dataset.colId=colId||"";
+  document.getElementById("pipe-card-modal").style.display="flex";
+  setTimeout(()=>document.getElementById("pc-title").focus(),50);
+}
+
+function closePipeCardModal(){
+  document.getElementById("pipe-card-modal").style.display="none";
+  editingPipeCardId=null;
+}
+
+// ─── BOOT ────────────────────────────────────────────────────────────────────
+async function loadFromSupabase(){
+  // Show spinner
+  const el=document.createElement("div");
+  el.id="cw-loading";el.className="loading-screen";
+  el.innerHTML='<div class="loading-spinner"></div><span style="font-size:13px;color:#9ca3af">TassiDos lädt…</span>';
+  document.body.appendChild(el);
+
+  // Check if we're running locally (file://) - skip Supabase, use localStorage
+  const isLocal = window.location.protocol === "file:";
+  if(isLocal){
+    console.warn("⚠️ Running locally - using localStorage only. Deploy to Vercel for Supabase sync.");
+    projects = JSON.parse(localStorage.getItem("cw_projects")||"null") || DEFAULT_PROJECTS;
+    tasks    = JSON.parse(localStorage.getItem("cw_tasks")||"null")    || SAMPLE_TASKS;
+    activity = JSON.parse(localStorage.getItem("cw_activity")||"null") || [];
+    await loadSubcategories();
+    await loadPipelines();
+    const _cwl2=document.getElementById("cw-loading"); if(_cwl2) _cwl2.remove();
+    renderSidebar(); renderView();
+    return;
+  }
+
+  try {
+    console.log("🔄 TassiDos: Connecting to Supabase...");
+    const [dbP, dbT, dbA] = await Promise.all([
+      db("GET","projects","","?order=created_at.asc"),
+      db("GET","tasks","","?order=created_at.asc"),
+      db("GET","activity","","?order=timestamp.desc&limit=200")
+    ]);
+
+    console.log("📦 Projects from DB:", dbP?.length ?? "null", dbP);
+    console.log("📋 Tasks from DB:", dbT?.length ?? "null");
+    console.log("📝 Activity from DB:", dbA?.length ?? "null");
+
+    // Projects
+    if(dbP && dbP.length > 0){
+      projects = dbP
+        .filter(p=>p.archived!==true && p.archived!=="true" && p.archived!==1)
+        .map(p=>({id:p.id,name:p.name,color:p.color||"#9327C3",archived:false,parentId:p.parent_id||p.parentId||null}));
+      console.log("✅ Loaded", projects.length, "projects from Supabase");
+    } else {
+      console.warn("⚠️ No projects in DB - seeding defaults");
+      projects = DEFAULT_PROJECTS;
+      projects.forEach(p=>saveProject(p));
+    }
+
+    // Tasks
+    if(dbT && dbT.length > 0){
+      tasks = dbT.filter(t=>t.id!=="__pipeline_data__").map(t=>({
+        id:t.id, title:t.title, description:t.description||"",
+        projectId:t.project_id, status:t.status, category:t.category,
+        priority:t.priority, deadline:t.deadline, notes:t.notes||"",
+        assignee:t.assignee||"",
+        subtasks:Array.isArray(t.subtasks)?t.subtasks:[],
+        isArchived:!!t.is_archived,
+        subcategory:t.subcategory||"",
+        createdAt:t.created_at, updatedAt:t.updated_at
+      }));
+      console.log("✅ Loaded", tasks.length, "tasks from Supabase");
+    } else {
+      console.warn("⚠️ No tasks in DB - seeding sample tasks");
+      tasks = SAMPLE_TASKS;
+      // Seed in small batches to avoid overwhelming Supabase
+      for(let i=0;i<tasks.length;i++){
+        saveTask(tasks[i]);
+        if(i>0 && i%5===0) await new Promise(r=>setTimeout(r,150));
+      }
+    }
+
+    // Activity (filter out internal meta entries like __subcats__)
+    if(dbA && dbA.length > 0){
+      activity = dbA
+        .filter(a=>a.id!=="__subcats__"&&a.action!=="subcats_saved")
+        .map(a=>({id:a.id,action:a.action,taskId:a.task_id,timestamp:a.timestamp,status:a.status,title:a.title}));
+      console.log("✅ Loaded", activity.length, "activity entries");
+    }
+
+  } catch(e){
+    console.error("❌ Load error:",e);
+    projects = DEFAULT_PROJECTS;
+    tasks = SAMPLE_TASKS;
+  }
+
+  // Load pipelines and subcategories after main data
+  await loadSubcategories();
+  await loadPipelines();
+
+  const _cwl=document.getElementById("cw-loading"); if(_cwl) _cwl.remove();
+  renderSidebar();
+  renderView();
+}
+
+// Back button → dashboard
+document.addEventListener("click", e => {
+  if(e.target.closest("#proj-back-btn")) navigate("dashboard");
+});
+
+// ─── SUBCATEGORY MODAL WIRING ────────────────────────────────────────────────
+const _subcatClose=document.getElementById("subcat-modal-close");
+if(_subcatClose) _subcatClose.addEventListener("click",()=>document.getElementById("subcat-modal").style.display="none");
+const _subcatModal=document.getElementById("subcat-modal");
+if(_subcatModal) _subcatModal.addEventListener("click",e=>{if(e.target===e.currentTarget) e.currentTarget.style.display="none";});
+
+const _subcatAdd=document.getElementById("subcat-add-btn");
+if(_subcatAdd) _subcatAdd.addEventListener("click",()=>{
+  const inp=document.getElementById("subcat-new-input");
+  const val=inp.value.trim();
+  if(!val) return;
+  if(!subcategoryMap[_subcatCurrentCat]) subcategoryMap[_subcatCurrentCat]=[];
+  if(!subcategoryMap[_subcatCurrentCat].includes(val)){
+    subcategoryMap[_subcatCurrentCat].push(val);
+    saveSubcategories();
+    renderSubcatList();
+    updateSubcategoryOptions(_subcatCurrentCat,"");
+  }
+  inp.value="";
+  inp.focus();
+});
+const _subcatInp=document.getElementById("subcat-new-input");
+if(_subcatInp) _subcatInp.addEventListener("keydown",e=>{if(e.key==="Enter"){ const _btn=document.getElementById("subcat-add-btn"); if(_btn) _btn.click();}});
+
+// ─── PIPE NAME MODAL ─────────────────────────────────────────────────────────
+let _pipeNameMode = "new"; // "new" | "rename"
+
+function openPipeNameModal(mode){
+  _pipeNameMode = mode;
+  const isNew = mode === "new";
+  document.getElementById("pipe-name-modal-title").textContent = isNew ? "Neue Pipeline" : "Pipeline umbenennen";
+  document.getElementById("pipe-name-save-btn").textContent = isNew ? "Erstellen" : "Speichern";
+  const pipe = getPipeline();
+  document.getElementById("pipe-name-input").value = (!isNew && pipe) ? pipe.name : "";
+  document.getElementById("pipe-name-modal").style.display = "flex";
+  setTimeout(()=>document.getElementById("pipe-name-input").focus(), 50);
+}
+
+function closePipeNameModal(){
+  document.getElementById("pipe-name-modal").style.display = "none";
+}
+
+const _pnClose = document.getElementById("pipe-name-modal-close");
+if(_pnClose) _pnClose.addEventListener("click", closePipeNameModal);
+const _pnModal = document.getElementById("pipe-name-modal");
+if(_pnModal) _pnModal.addEventListener("click", e=>{ if(e.target===e.currentTarget) closePipeNameModal(); });
+
+const _pnSave = document.getElementById("pipe-name-save-btn");
+if(_pnSave) _pnSave.addEventListener("click", ()=>{
+  const name = document.getElementById("pipe-name-input").value.trim();
+  if(!name) return;
+  if(_pipeNameMode === "new"){
+    const p = {
+      id: uid("pipe"),
+      name,
+      cols: [
+        {id:uid("c"), title:"Offen", cards:[]},
+        {id:uid("c"), title:"In Arbeit", cards:[]},
+        {id:uid("c"), title:"Erledigt", cards:[]}
+      ]
+    };
+    pipelines.push(p);
+    currentPipelineId = p.id;
+  } else {
+    const pipe = getPipeline();
+    if(pipe) pipe.name = name;
+  }
+  savePipelines();
+  closePipeNameModal();
+  renderPipelineSelect();
+  renderPipeline();
+});
+
+const _pnInput = document.getElementById("pipe-name-input");
+if(_pnInput) _pnInput.addEventListener("keydown", e=>{
+  if(e.key==="Enter"){ const b=document.getElementById("pipe-name-save-btn"); if(b) b.click(); }
+  if(e.key==="Escape") closePipeNameModal();
+});
+
+// ─── PIPELINE WIRING ─────────────────────────────────────────────────────────
+
+// Pipeline select change
+const _psel=document.getElementById("pipeline-select");
+if(_psel) _psel.addEventListener("change",e=>{currentPipelineId=e.target.value;renderPipeline();});
+
+// Pipeline header buttons via delegation
+document.addEventListener("click",e=>{
+  if(e.target.id==="pipe-new-btn"){
+    openPipeNameModal("new");
+  }
+  if(e.target.id==="pipe-rename-btn"){
+    openPipeNameModal("rename");
+  }
+  if(e.target.id==="pipe-del-pipeline-btn"){
+    const pipe=getPipeline();
+    if(!pipe) return;
+    if(!confirm(`Pipeline "${pipe.name}" wirklich löschen?`)) return;
+    pipelines=pipelines.filter(p=>p.id!==currentPipelineId);
+    if(pipelines.length) currentPipelineId=pipelines[0].id;
+    else { pipelines=DEFAULT_PIPELINES; currentPipelineId=pipelines[0].id; }
+    savePipelines();renderPipeline();
+  }
+});
+
+// Pipeline card modal save
+const _pcSave=document.getElementById("pc-save-btn");
+if(_pcSave) _pcSave.addEventListener("click",()=>{
+  const title=document.getElementById("pc-title").value.trim();
+  if(!title) return;
+  const colId=document.getElementById("pipe-card-modal").dataset.colId;
+  const pipe=getPipeline();
+  if(!pipe) return;
+  const col=pipe.cols.find(c=>c.id===colId);
+  if(!col) return;
+
+  const data={
+    id:editingPipeCardId||uid("pc"),
+    colId,title,
+    firstname:document.getElementById("pc-firstname").value.trim(),
+    lastname:document.getElementById("pc-lastname").value.trim(),
+    url:document.getElementById("pc-url").value.trim(),
+    linkedin:document.getElementById("pc-linkedin").value.trim(),
+    priority:document.getElementById("pc-priority").value,
+    taskId:document.getElementById("pc-task").value||null,
+    notes:document.getElementById("pc-notes").value.trim(),
+    comment:document.getElementById("pc-comment").value.trim(),
+  };
+
+  if(editingPipeCardId){
+    const idx=col.cards.findIndex(c=>c.id===editingPipeCardId);
+    if(idx>=0) col.cards[idx]=data; else col.cards.push(data);
+  } else {
+    col.cards.push(data);
+  }
+  savePipelines();closePipeCardModal();renderPipeline();
+});
+
+// Pipeline card → create task
+const _pcCreateTask=document.getElementById("pc-create-task-btn");
+if(_pcCreateTask) _pcCreateTask.addEventListener("click",()=>{
+  const colId=document.getElementById("pipe-card-modal").dataset.colId;
+  const pipe=getPipeline();
+  if(!pipe) return;
+  const col=pipe.cols.find(c=>c.id===colId);
+  if(!col||!editingPipeCardId) return;
+  const card=col.cards.find(c=>c.id===editingPipeCardId);
+  if(!card) return;
+
+  // Pre-fill task modal with card data
+  closePipeCardModal();
+  openTaskModal(null);
+  // Fill in title from card
+  setTimeout(()=>{
+    const titleEl=document.getElementById("f-title");
+    if(titleEl) titleEl.value=card.title;
+    // Set notes
+    const notesEl=document.getElementById("f-notes");
+    if(notesEl) notesEl.value=[card.notes,card.comment,card.firstname&&card.lastname?"Kontakt: "+card.firstname+" "+card.lastname:"",card.linkedin?"LinkedIn: "+card.linkedin:"",card.url?"URL: "+card.url:""].filter(Boolean).join("\n");
+    // Link back: store card reference
+    document.getElementById("task-modal").dataset.pipeCardId=card.id;
+    document.getElementById("task-modal").dataset.pipeColId=colId;
+  },50);
+});
+
+// Pipeline card modal delete
+const _pcDel=document.getElementById("pc-delete-btn");
+if(_pcDel) _pcDel.addEventListener("click",()=>{
+  if(!editingPipeCardId) return;
+  const pipe=getPipeline();
+  if(!pipe) return;
+  pipe.cols.forEach(col=>{col.cards=col.cards.filter(c=>c.id!==editingPipeCardId);});
+  savePipelines();closePipeCardModal();renderPipeline();
+});
+
+// Pipeline card modal close
+const _pcClose=document.getElementById("pipe-card-modal-close");
+if(_pcClose) _pcClose.addEventListener("click",closePipeCardModal);
+const _pipeModal=document.getElementById("pipe-card-modal"); if(_pipeModal) _pipeModal.addEventListener("click",e=>{if(e.target===e.currentTarget)closePipeCardModal();});
+
+// Mobile nav pipeline
+// ─── MOBILE NAV ──────────────────────────────────────────────────────────────
+function isMobile(){ return window.innerWidth <= 768; }
+
+function openSidebar(){
+  document.getElementById("sidebar").classList.add("open");
+  document.getElementById("sidebar-overlay").classList.add("visible");
+}
+function closeSidebar(){
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebar-overlay").classList.remove("visible");
+}
+
+const _el_sidebar_overlay=document.getElementById("sidebar-overlay"); if(_el_sidebar_overlay) _el_sidebar_overlay.addEventListener("click", closeSidebar);
+
+// Mobile bottom nav clicks
+const _el_mobile_nav=document.getElementById("mobile-nav"); if(_el_mobile_nav) _el_mobile_nav.addEventListener("click", e => {
+  const btn = e.target.closest(".mob-nav-btn");
+  if(!btn) return;
+  const mob = btn.dataset.mob;
+  document.querySelectorAll(".mob-nav-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  if(mob === "sidebar"){ openSidebar(); return; }
+  if(mob === "import"){
+    document.getElementById("import-step1").style.display="block";
+    document.getElementById("import-step2").style.display="none";
+    document.getElementById("import-modal").style.display="flex";
+    setTimeout(()=>document.getElementById("import-raw").focus(),50);
+    return;
+  }
+  if(mob === "pipeline"){ navigate("pipeline"); return; }
+  navigate(mob);
+  if(isMobile()) closeSidebar();
+});
+
+// Close sidebar when a nav item is clicked on mobile
+const _el_sidebar=document.getElementById("sidebar"); if(_el_sidebar) _el_sidebar.addEventListener("click", e => {
+  if(isMobile() && (e.target.closest(".nav-btn") || e.target.closest(".proj-nav-row"))){
+    setTimeout(closeSidebar, 120);
+  }
+});
+
+// ─── AUTH BOOTSTRAP ──────────────────────────────────────────────────────────
+const _loginScreen = document.getElementById("login-screen");
+const _appRoot     = document.getElementById("app");
+const _loginForm   = document.getElementById("login-form");
+const _loginEmail  = document.getElementById("login-email");
+const _loginPass   = document.getElementById("login-password");
+const _loginErr    = document.getElementById("login-error");
+const _loginBtn    = document.getElementById("login-submit");
+const _logoutBtn   = document.getElementById("logout-btn");
+
+function showLogin(){
+  _appRoot.style.display = "none";
+  _loginScreen.style.display = "flex";
+  _loginPass.value = "";
+  setTimeout(()=>_loginEmail.focus(), 50);
+}
+function showApp(){
+  _loginScreen.style.display = "none";
+  _appRoot.style.display = "flex";
+}
+
+_loginForm.addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  _loginErr.textContent = "";
+  _loginBtn.disabled = true;
+  const origLabel = _loginBtn.textContent;
+  _loginBtn.textContent = "…";
+  const { error } = await sb.auth.signInWithPassword({
+    email: _loginEmail.value.trim(),
+    password: _loginPass.value,
+  });
+  _loginBtn.disabled = false;
+  _loginBtn.textContent = origLabel;
+  if(error){
+    _loginErr.textContent = error.message || "Login fehlgeschlagen";
+  }
+  // success path is handled by onAuthStateChange
+});
+
+if(_logoutBtn) _logoutBtn.addEventListener("click", async ()=>{
+  await sb.auth.signOut();
+});
+
+let _bootstrapped = false;
+sb.auth.onAuthStateChange((event, session)=>{
+  _authToken = session?.access_token || null;
+  if(session){
+    showApp();
+    if(!_bootstrapped){
+      _bootstrapped = true;
+      loadFromSupabase();
+    }
+  } else {
+    _bootstrapped = false;
+    showLogin();
+  }
+});
+</script>
+</body>
+</html>
