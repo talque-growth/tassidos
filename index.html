@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TassiDos</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
 <style>
 /* ─── EVER BRAND TOKENS ─────────────────────────────────────────────────────*/
 :root{
@@ -27,7 +29,7 @@
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:#fbfaf6;color:#1a1814;font-size:14px}
+html,body{height:100%;font-family:'Hanken Grotesk',system-ui,sans-serif;background:#faf8f4;color:#26241f;font-size:14px}
 ::-webkit-scrollbar{width:5px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:#D9D9D9;border-radius:3px}
@@ -38,51 +40,52 @@ input,select,textarea,button{font-family:inherit}
 
 /* ─── SIDEBAR ───────────────────────────────────────────────────────────────*/
 #sidebar{
-  width:220px;min-width:220px;
-  background:#1a1814;
-  border-right:1px solid rgba(251,250,246,0.1);
+  width:272px;min-width:272px;
+  background:#1c1b1a;
+  border-right:none;
   display:flex;flex-direction:column;
-  padding:20px 12px;overflow-y:auto;
+  padding:28px 16px;overflow-y:auto;
 }
 .logo{
-  font-size:15px;font-weight:700;letter-spacing:-0.02em;
-  padding:4px 8px 20px;
-  border-bottom:1px solid rgba(251,250,246,0.14);
-  margin-bottom:10px;
-  color:#fbfaf6;
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:25px;font-weight:800;letter-spacing:-0.02em;
+  padding:0 9px 28px;
+  border-bottom:none;
+  margin-bottom:4px;
+  color:#fff;
 }
 .nav-btn{
-  display:flex;align-items:center;gap:9px;width:100%;
-  padding:7px 10px;border-radius:8px;
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:10px 12px;border-radius:11px;
   background:transparent;border:none;
-  color:rgba(251,250,246,0.65);font-size:13px;font-weight:400;
+  color:#b8b2a8;font-size:14.5px;font-weight:500;
   text-align:left;transition:background 0.15s,color 0.15s;cursor:pointer;
 }
-.nav-btn:hover{background:rgba(251,250,246,0.06);color:#fbfaf6}
+.nav-btn:hover{background:#2b2926;color:#fff}
 .nav-btn.active{
-  background:rgba(251,250,246,0.1);
-  color:#fbfaf6;font-weight:600;
+  background:#2b2926;
+  color:#fff;font-weight:600;
 }
-.nav-icon{font-size:14px;width:18px;text-align:center}
+.nav-icon{font-size:15px;width:19px;text-align:center}
 .section-label{
-  font-size:10px;font-weight:600;letter-spacing:0.1em;
-  color:rgba(251,250,246,0.5);text-transform:uppercase;
-  padding:12px 10px 4px;
+  font-size:11px;font-weight:700;letter-spacing:0.1em;
+  color:#6f685f;text-transform:uppercase;
+  padding:24px 12px 8px;
 }
-.proj-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.proj-dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
 
 /* ─── PROJ NAV ROW ──────────────────────────────────────────────────────────*/
 .proj-nav-row{
-  display:flex;align-items:center;gap:8px;width:100%;
-  padding:7px 10px;border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:10px 12px;border-radius:11px;cursor:pointer;
   transition:background 0.15s;position:relative;
 }
-.proj-nav-row:hover{background:rgba(251,250,246,0.06)}
+.proj-nav-row:hover{background:#2b2926}
 .proj-nav-row.active{
-  background:rgba(251,250,246,0.1);
+  background:#2b2926;
 }
-.proj-nav-row.active .proj-nav-name{color:#fbfaf6;font-weight:600}
-.proj-nav-name{flex:1;font-size:13px;color:rgba(251,250,246,0.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj-nav-row.active .proj-nav-name{color:#fff;font-weight:600}
+.proj-nav-name{flex:1;font-size:14.5px;color:#b8b2a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .proj-actions{display:none;gap:2px;flex-shrink:0}
 .proj-nav-row:hover .proj-actions,.proj-nav-row:focus-within .proj-actions{display:flex}
 .proj-nav-row.active .proj-actions{display:flex}
@@ -113,7 +116,7 @@ input,select,textarea,button{font-family:inherit}
 
 /* ─── VIEWS ─────────────────────────────────────────────────────────────────*/
 .view{display:none}.view.active{display:block}
-h1.page-title{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px;color:#1a1814}
+h1.page-title{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:800;letter-spacing:-0.02em;margin-bottom:6px;color:#26241f}
 .page-sub{font-size:12px;color:#8C8C8C;margin-bottom:24px}
 
 /* ─── DASHBOARD ─────────────────────────────────────────────────────────────*/
@@ -140,31 +143,46 @@ h1.page-title{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-botto
 .section-title{font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#8C8C8C;margin-bottom:14px}
 
 /* ─── KANBAN ─────────────────────────────────────────────────────────────────*/
-.kanban{display:flex;gap:14px;align-items:flex-start}
+.kanban{display:flex;gap:18px;align-items:flex-start}
 .kanban-col{
-  flex:1;min-width:240px;max-width:320px;
-  background:#fff;border:1px solid rgba(26,24,20,0.08);border-radius:16px;padding:16px;min-height:400px;
+  flex:1;min-width:300px;max-width:none;
+  display:flex;flex-direction:column;
+  background:#f4f1fb;border:none;border-radius:16px;padding:6px;min-height:300px;
 }
-.kanban-col.drag-over{background:rgba(198,151,216,0.06);outline:1.5px solid rgba(198,151,216,0.55)}
-.col-header{display:flex;align-items:center;gap:7px;margin-bottom:14px}
-.col-dot{width:7px;height:7px;border-radius:50%}
-.col-title{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#434343}
-.col-count{margin-left:auto;font-size:11px;color:#8C8C8C;font-weight:500;background:#f3f0e8;padding:2px 7px;border-radius:10px}
+.kanban-col.drag-over{outline:2px dashed rgba(139,92,246,0.55);outline-offset:-2px}
+.col-header{display:flex;align-items:center;gap:9px;padding:15px 14px 13px;margin:0;flex:none}
+.col-dot{width:9px;height:9px;border-radius:50%}
+.col-title{font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:700;letter-spacing:0.03em;text-transform:none;color:#7c3aed}
+.col-count{margin-left:auto;font-size:11px;color:#fff;font-weight:700;background:#8b5cf6;padding:2px 9px;border-radius:20px}
+.col-cards{display:flex;flex-direction:column;gap:11px;padding:0 6px 8px}
 
-/* ─── TASK CARD ─────────────────────────────────────────────────────────────*/
+/* ─── TASK CARD (Redesign) ──────────────────────────────────────────────────*/
 .task-card{
-  background:#FAFAFA;border:1px solid rgba(26,24,20,0.06);
-  border-radius:12px;padding:12px 14px;margin-bottom:8px;
-  cursor:pointer;
-  transition:box-shadow 0.12s,transform 0.1s,border-color 0.12s;
-  user-select:none;position:relative;
+  flex:none;position:relative;background:#fff;border:none;
+  border-radius:12px;padding:15px 15px 13px;margin:0;
+  box-shadow:0 2px 6px rgba(40,36,30,0.07);cursor:pointer;overflow:hidden;
+  transition:box-shadow 0.15s,transform 0.15s;
+  user-select:none;
 }
-.task-card:hover{transform:translateY(-1px);border-color:rgba(26,24,20,0.18);background:#fff}
-.task-card.selected{border-color:#C697D8;background:rgba(188,131,215,0.06)}
+.task-card:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(40,36,30,0.13)}
+.task-card.selected{outline:2px solid #8b5cf6;outline-offset:-2px}
 .task-card.dragging{opacity:0.5}
-.task-card .select-check{display:none;position:absolute;top:10px;right:10px;width:15px;height:15px;accent-color:#9327C3;cursor:pointer}
-.select-mode .task-card{padding-right:32px}
+.task-card .select-check{display:none;position:absolute;top:12px;right:12px;width:16px;height:16px;accent-color:#8b5cf6;cursor:pointer;z-index:3}
+.select-mode .task-card{padding-right:34px}
 .select-mode .task-card .select-check{display:block}
+.tc-overbar{position:absolute;left:0;top:0;bottom:0;width:4px;background:#dc2626}
+.tc-headrow{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.tc-badge{font-size:11px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;border-radius:6px;padding:3px 8px}
+.tc-subcount{margin-left:auto;font-size:11px;color:#a09b91;font-weight:700}
+.tc-titlerow{display:flex;gap:8px;align-items:flex-start}
+.tc-title{margin:0;font-size:16px;line-height:1.42;font-weight:600;color:#2c2925}
+.tc-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;padding-top:11px;border-top:1px solid #f1efea}
+.tc-lead{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:#3a362f;font-weight:700}
+.tc-avatar{width:26px;height:26px;border-radius:50%;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.tc-email{font-size:11px;color:#9a958c;background:#f3f1ed;border-radius:6px;padding:2px 8px;font-weight:600}
+.tc-due{font-size:13.5px;color:#6b6760;font-weight:600;white-space:nowrap}
+.tc-due.today{font-weight:800;color:#b45309;background:#fdf0d9;border-radius:7px;padding:3px 9px}
+.tc-due.overdue{font-weight:800;color:#dc2626;background:#fce8e8;border-radius:7px;padding:3px 9px}
 .task-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
 .task-title{font-size:13px;font-weight:500;color:#1a1814;line-height:1.45;flex:1}
 .task-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
@@ -258,9 +276,9 @@ h1.page-title{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-botto
 
 /* ─── SORT BUTTONS ──────────────────────────────────────────────────────────*/
 .sort-toggle{display:flex;gap:4px;align-items:center}
-.sort-btn{padding:5px 12px;border:1px solid rgba(26,24,20,0.12);border-radius:20px;background:#fff;font-size:11px;font-weight:500;color:rgba(26,24,20,0.65);cursor:pointer;transition:all 0.15s}
-.sort-btn:hover{border-color:rgba(26,24,20,0.3);color:#1a1814}
-.sort-btn.active{background:#1a1814;color:#fbfaf6;border-color:#1a1814}
+.sort-btn{padding:7px 13px;border:1px solid #e2e0db;border-radius:9px;background:transparent;font-size:13.5px;font-weight:500;color:#57534b;cursor:pointer;transition:all 0.15s}
+.sort-btn:hover{background:#fff;color:#26241f}
+.sort-btn.active{background:#1c1b1a;color:#fff;border-color:#1c1b1a;font-weight:600}
 
 /* ─── BULK BAR ──────────────────────────────────────────────────────────────*/
 .bulk-bar{display:none;align-items:center;gap:8px;padding:10px 14px;background:#fff;border:1px solid rgba(26,24,20,0.12);border-radius:14px;margin-bottom:16px}
@@ -503,8 +521,8 @@ h1.page-title{font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-botto
           <button class="sort-btn" data-sort="lead">Lead</button>
           <button class="sort-btn" data-sort="manual">Manuell</button>
         </div>
-        <button id="select-mode-btn" style="padding:7px 14px;background:#f3f0e8;border:1px solid rgba(26,24,20,0.12);border-radius:20px;font-size:12px;font-weight:500;color:rgba(26,24,20,0.7);cursor:pointer">Auswählen</button>
-        <button id="new-task-btn" style="padding:7px 18px;background:transparent;color:#1a1814;border:1px solid #1a1814;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer">+ Neuer Task</button>
+        <button id="select-mode-btn" style="padding:7px 13px;background:transparent;border:1px solid #e2e0db;border-radius:9px;font-size:13.5px;font-weight:500;color:#57534b;cursor:pointer">Auswählen</button>
+        <button id="new-task-btn" style="padding:9px 17px;background:#8b5cf6;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(139,92,246,.35)">+ Neuer Task</button>
       </div>
       <div class="kanban" id="kanban-board"></div>
     </div>
@@ -766,7 +784,7 @@ function getSubcats(cat){ return subcategoryMap[cat]||[]; }
 const PRIO_COLORS={high:"#EF6C1F",medium:"#9327C3",low:"#8C8C8C"};
 // Lead / Personenzuordnung
 const LEADS=["Tassilo","Marius"];
-const LEAD_COLORS={Tassilo:"#8AD3F4",Marius:"#5ED2C3"};
+const LEAD_COLORS={Tassilo:"#2563eb",Marius:"#16a34a"};
 const STATUS_LABELS={planned:"Zu Besprechen",in_progress:"In Bearbeitung",done:"Done"};
 const STATUS_COLORS={planned:"#8AD3F4",in_progress:"#9327C3",done:"#5ED2C3"};
 
@@ -934,23 +952,48 @@ function deadlineBadge(deadline){
   return`<span class="deadline-badge" style="background:${bg};color:${color}">${fmtDate(deadline)} · ${label}</span>`;
 }
 
+function dueInfo(deadline){
+  if(!deadline) return null;
+  const d=daysLeft(deadline);
+  if(d<0){const n=Math.abs(d);return{tone:"overdue",label:`Überfällig · ${n} Tag${n===1?"":"e"}`};}
+  if(d===0) return{tone:"today",label:"Heute"};
+  if(d===1) return{tone:"soon",label:"Morgen"};
+  return{tone:"soon",label:`in ${d} Tagen`};
+}
+
 function taskCardHTML(t){
-  const p=proj(t.projectId);
-  const doneS=t.subtasks.filter(s=>s.isDone).length;
   const sel=selectedTaskIds.has(t.id)?" selected":"";
-  return`<div class="task-card${sel}" draggable="true" data-id="${t.id}">
+  const isDone=t.status==="done";
+  const isHigh=t.priority==="high";
+  // Badge: nur Erledigt (done) oder Wichtig (high) — normale Tasks ohne Badge
+  let badge=null;
+  if(isDone) badge={label:"Erledigt",fg:"#0a8050",bg:"#e7f7ef"};
+  else if(isHigh) badge={label:"Wichtig",fg:"#c2570d",bg:"#fff0e3"};
+  const doneS=t.subtasks.filter(s=>s.isDone).length;
+  const subStr=t.subtasks.length?`${doneS}/${t.subtasks.length}`:"";
+  const headRow=!!badge||!!subStr;
+  const due=isDone?null:dueInfo(t.deadline);
+  const overdue=due&&due.tone==="overdue";
+  const cardBg=isDone?"#fbfaf8":(overdue?"#fef6f5":"#fff");
+  const titleColor=isDone?"#8a857c":"#2c2925";
+  const hasFooter=!!t.assignee||!!due;
+  const av=t.assignee?(LEAD_COLORS[t.assignee]||"#8C8C8C"):"";
+  return`<div class="task-card${sel}" draggable="true" data-id="${t.id}" style="background:${cardBg}">
     <input type="checkbox" class="select-check" data-id="${t.id}" ${selectedTaskIds.has(t.id)?"checked":""}>
-    <div class="task-top">
-      <span class="prio-dot" style="background:${PRIO_COLORS[t.priority]}"></span>
-      <span class="task-title">${esc(t.title)}</span>
+    ${overdue?`<span class="tc-overbar"></span>`:""}
+    ${headRow?`<div class="tc-headrow">
+      ${badge?`<span class="tc-badge" style="color:${badge.fg};background:${badge.bg}">${badge.label}</span>`:""}
+      ${subStr?`<span class="tc-subcount">☑ ${subStr}</span>`:""}
+    </div>`:""}
+    <div class="tc-titlerow">
+      ${isDone?`<svg style="margin-top:2px;flex:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>`:""}
+      <p class="tc-title" style="color:${titleColor}">${esc(t.title)}</p>
     </div>
-    <div class="task-meta">
-      ${t.assignee?`<span class="lead-tag"><span class="lead-dot" style="background:${LEAD_COLORS[t.assignee]||"#8C8C8C"}"></span>${esc(t.assignee)}</span>`:""}
-      ${t.category?`<span class="cat-tag">${CAT_ICONS[t.category]||""} ${t.category}</span>`:""}
-      ${t.subcategory?t.subcategory.split(",").filter(Boolean).map(tag=>`<span style="font-size:10px;padding:2px 6px;border-radius:10px;background:rgba(188,131,215,0.12);color:#9327C3;border:1px solid #C697D8">${esc(tag)}</span>`).join(""):""}
-      ${deadlineBadge(t.deadline)}
-      ${t.subtasks.length?`<span class="sub-prog">☑ ${doneS}/${t.subtasks.length}</span>`:""}
-    </div>
+    ${hasFooter?`<div class="tc-footer">
+      ${t.assignee?`<span class="tc-lead"><span class="tc-avatar" style="background:${av}">${esc(t.assignee[0])}</span>${esc(t.assignee)}</span>`:""}
+      <span style="flex:1"></span>
+      ${due?`<span class="tc-due ${due.tone}">${due.label}</span>`:""}
+    </div>`:""}
   </div>`;
 }
 
@@ -1261,14 +1304,20 @@ function renderKanban(){
     b.classList.toggle("active", b.dataset.sort===kanbanSort);
   });
 
+  const COL_STYLE={
+    planned:{accent:"#8b5cf6",tint:"#f4f1fb",fg:"#7c3aed",dim:1},
+    in_progress:{accent:"#f59e0b",tint:"#fdf3e3",fg:"#c2570d",dim:1},
+    done:{accent:"#10b981",tint:"#f0efeb",fg:"#8a857c",dim:0.72},
+  };
   const board=document.getElementById("kanban-board");
   board.innerHTML=["planned","in_progress","done"].map(status=>{
     const colTasks=sortTasks(pt.filter(t=>t.status===status&&!t.isArchived));
-    return`<div class="kanban-col" data-status="${status}">
+    const c=COL_STYLE[status];
+    return`<div class="kanban-col" data-status="${status}" style="background:${c.tint};opacity:${c.dim}">
       <div class="col-header">
-        <span class="col-dot" style="background:${STATUS_COLORS[status]}"></span>
-        <span class="col-title">${STATUS_LABELS[status]}</span>
-        <span class="col-count">${colTasks.length}</span>
+        <span class="col-dot" style="background:${c.accent}"></span>
+        <span class="col-title" style="color:${c.fg}">${(STATUS_LABELS[status]||status).toUpperCase()}</span>
+        <span class="col-count" style="background:${c.accent}">${colTasks.length}</span>
       </div>
       <div class="col-cards" data-status="${status}">
         ${colTasks.map(t=>taskCardHTML(t)).join("")}
