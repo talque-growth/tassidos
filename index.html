@@ -180,6 +180,7 @@ h1.page-title{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-w
 .tc-lead{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:#3a362f;font-weight:700}
 .tc-avatar{width:26px;height:26px;border-radius:50%;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
 .tc-email{font-size:11px;color:#9a958c;background:#f3f1ed;border-radius:6px;padding:2px 8px;font-weight:600}
+.tc-added{font-size:12px;color:#a09b91;font-weight:600;white-space:nowrap}
 .tc-due{font-size:13.5px;color:#6b6760;font-weight:600;white-space:nowrap}
 .tc-due.today{font-weight:800;color:#b45309;background:#fdf0d9;border-radius:7px;padding:3px 9px}
 .tc-due.overdue{font-weight:800;color:#dc2626;background:#fce8e8;border-radius:7px;padding:3px 9px}
@@ -519,6 +520,7 @@ h1.page-title{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-w
           <button class="sort-btn active" data-sort="priority">Priorität</button>
           <button class="sort-btn" data-sort="deadline">Fälligkeit</button>
           <button class="sort-btn" data-sort="lead">Lead</button>
+          <button class="sort-btn" data-sort="created">Erstellt</button>
           <button class="sort-btn" data-sort="manual">Manuell</button>
         </div>
         <button id="select-mode-btn" style="padding:7px 13px;background:transparent;border:1px solid #e2e0db;border-radius:9px;font-size:13.5px;font-weight:500;color:#57534b;cursor:pointer">Auswählen</button>
@@ -585,7 +587,7 @@ h1.page-title{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-w
           <option value="admin">📋 admin</option><option value="follow_up">🔁 follow_up</option><option value="personal">👤 personal</option>
         </select>
       </div>
-      <div class="form-group" style="margin:0" id="f-subcategory-group">
+      <div class="form-group" style="margin:0;display:none" id="f-subcategory-group">
         <label class="form-label">Tag / Label</label>
         <div id="f-subcategory-ui" style="display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;border:1.5px solid #E8E8E8;border-radius:10px;min-height:36px;align-items:center;background:#fff;cursor:text">
         </div>
@@ -614,8 +616,11 @@ h1.page-title{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-w
       </div>
     </div>
     <div class="form-group">
-      <label class="form-label">Notizen</label>
-      <textarea class="form-input" id="f-notes" rows="2" placeholder="Optional..." style="resize:vertical"></textarea>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+        <label class="form-label" style="margin:0">Notizen</label>
+        <button type="button" id="note-stamp-btn" title="Zeitstempel mit Datum & Name einfügen" style="padding:4px 11px;background:#8b5cf6;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer">+ Zeitstempel</button>
+      </div>
+      <textarea class="form-input" id="f-notes" rows="4" placeholder="Auf „+ Zeitstempel" klicken, dann Notiz schreiben…" style="resize:vertical;line-height:1.5"></textarea>
     </div>
     <div class="modal-footer">
       <button class="btn-primary" id="task-save-btn">Speichern</button>
@@ -825,6 +830,7 @@ const SUPA_URL = "https://ruzjigjdopgjkgxpfqya.supabase.co";
 const SUPA_KEY = "sb_publishable_qg34Vk-bGHfBC3EhK8wiHA__PfF96W1";
 const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
 let _authToken = null; // access token of current session; falls back to anon key
+let _userEmail = null; // email of logged-in user (for note timestamps)
 
 async function db(method, table, body=null, query="") {
   const h = {
@@ -976,7 +982,8 @@ function taskCardHTML(t){
   const overdue=due&&due.tone==="overdue";
   const cardBg=isDone?"#fbfaf8":(overdue?"#fef6f5":"#fff");
   const titleColor=isDone?"#8a857c":"#2c2925";
-  const hasFooter=!!t.assignee||!!due;
+  const added=t.createdAt?fmtDate(t.createdAt):"";
+  const hasFooter=!!t.assignee||!!due||!!added;
   const av=t.assignee?(LEAD_COLORS[t.assignee]||"#8C8C8C"):"";
   return`<div class="task-card${sel}" draggable="true" data-id="${t.id}" style="background:${cardBg}">
     <input type="checkbox" class="select-check" data-id="${t.id}" ${selectedTaskIds.has(t.id)?"checked":""}>
@@ -991,6 +998,7 @@ function taskCardHTML(t){
     </div>
     ${hasFooter?`<div class="tc-footer">
       ${t.assignee?`<span class="tc-lead"><span class="tc-avatar" style="background:${av}">${esc(t.assignee[0])}</span>${esc(t.assignee)}</span>`:""}
+      ${added?`<span class="tc-added" title="Hinzugefügt am ${esc(added)}">+ ${esc(added)}</span>`:""}
       <span style="flex:1"></span>
       ${due?`<span class="tc-due ${due.tone}">${due.label}</span>`:""}
     </div>`:""}
@@ -998,6 +1006,32 @@ function taskCardHTML(t){
 }
 
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/`/g,"&#96;");}
+
+// ─── NOTE TIMESTAMP ──────────────────────────────────────────────────────────
+function getUserName(){
+  let n=localStorage.getItem("cw_username");
+  if(!n){
+    const guess=(_userEmail||"").split("@")[0]||"";
+    const def=guess?guess.charAt(0).toUpperCase()+guess.slice(1):"";
+    n=(prompt("Dein Name (erscheint im Notiz-Zeitstempel):", def)||"").trim();
+    if(n) localStorage.setItem("cw_username",n);
+  }
+  return n;
+}
+function insertNoteStamp(){
+  const ta=document.getElementById("f-notes");
+  if(!ta) return;
+  const name=getUserName();
+  const now=new Date();
+  const d=now.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+  const t=now.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  const stamp=`[${d} ${t}${name?" · "+name:""}] `;
+  const cur=ta.value;
+  const prefix=cur?(cur.endsWith("\n")?"":"\n"):"";
+  ta.value=cur+prefix+stamp;
+  ta.focus();
+  ta.setSelectionRange(ta.value.length,ta.value.length);
+}
 
 // ─── RENDER ──────────────────────────────────────────────────────────────────
 let projDragId = null;
@@ -1287,6 +1321,9 @@ function sortTasks(arr){
   if(kanbanSort==="lead"){
     return [...arr].sort((a,b)=>(a.assignee||"￿").localeCompare(b.assignee||"￿"));
   }
+  if(kanbanSort==="created"){
+    return [...arr].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  }
   return arr;
 }
 
@@ -1543,6 +1580,7 @@ function closeTaskModal(){
 }
 
 const _el_task_modal_close=document.getElementById("task-modal-close"); if(_el_task_modal_close) _el_task_modal_close.addEventListener("click",closeTaskModal);
+const _el_note_stamp_btn=document.getElementById("note-stamp-btn"); if(_el_note_stamp_btn) _el_note_stamp_btn.addEventListener("click",insertNoteStamp);
 const _el_task_modal=document.getElementById("task-modal"); if(_el_task_modal) _el_task_modal.addEventListener("click",e=>{if(e.target===e.currentTarget)closeTaskModal();});
 
 // f-subcategory-ui: clicking the chip area focuses the tag input
@@ -2527,6 +2565,7 @@ if(_logoutBtn) _logoutBtn.addEventListener("click", async ()=>{
 let _bootstrapped = false;
 sb.auth.onAuthStateChange((event, session)=>{
   _authToken = session?.access_token || null;
+  _userEmail = session?.user?.email || null;
   if(session){
     showApp();
     if(!_bootstrapped){
